@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulations & games · BIS · SLRI</title>
+  <meta name="description" content="Interactive beamline simulations and games that run in the browser.">
+  <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261257">
+</head>
+<body data-page="sims" data-root="./">
+<main>
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow" data-th="สื่อโต้ตอบ">Interactive</span>
+      <h1 data-th="สื่อจำลองและเกม">Simulations & games</h1>
+      <p class="lead" data-th="ฟิสิกส์ที่ลองเล่นได้ ทำงานบนเบราว์เซอร์ ไม่ต้องติดตั้งหรือล็อกอิน">Physics you can play with. Everything runs in your browser, with no install and no login.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="grid c2" id="list"></div>
+      <p class="muted" style="margin-top:24px;font-size:14px">Simulations simplify the physics for teaching. Each page states what it leaves out.</p>
+    </div>
+  </section>
+</main>
+<script src="./assets/js/data.js?v=20261257"></script>
+<script src="./assets/js/site.js?v=20261257"></script>
+<script>
+
+document.getElementById('list').innerHTML = BIS.sims.map((s) => `
+  <a class="card" href="${h(s.href)}">
+    <div class="icon">${BIS_ICONS[s.icon]}</div>
+    <span class="tag alt">${h(s.kind)}</span>
+    <h3 style="margin-top:6px">${h(s.title)}</h3>
+    <p>${h(s.summary)}</p><span class="more">Open →</span>
+  </a>`).join('');
+
+</script>
+</body>
+</html>

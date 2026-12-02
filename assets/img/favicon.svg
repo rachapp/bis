@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs><linearGradient id="bisLogoGrad" gradientUnits="userSpaceOnUse" x1="5" y1="0" x2="27" y2="0"><stop offset="0" stop-color="#afd136"/><stop offset="1" stop-color="#47a2da"/></linearGradient></defs>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#0f2340"/>
+      <path d="M5 21 H 12.5 L 19.5 11 H 27" fill="none" stroke="url(#bisLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="9.5" y="22" width="7" height="2.6" rx="1" fill="#fff" transform="rotate(-27 13 23.3)"/>
+      <rect x="15.5" y="7.4" width="7" height="2.6" rx="1" fill="#fff" transform="rotate(-27 19 8.7)"/>
+</svg>

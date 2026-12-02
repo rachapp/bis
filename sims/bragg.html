@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bragg monochromator · BIS · SLRI</title>
+  <meta name="description" content="Interactive double-crystal monochromator: Bragg's law, crystal choice and harmonics.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261257">
+</head>
+<body data-page="sims" data-root="../">
+<main>
+  <section class="section" style="padding-top:28px">
+    <div class="container">
+      <div class="breadcrumb"><a href="../sims.html">Simulations</a> / Bragg monochromator</div>
+      <h1 style="font-size:32px">Double-crystal monochromator</h1>
+      <p class="lead" style="margin-bottom:20px">Turn the Bragg angle and watch which photon energies leave the monochromator. Each one is set by <i>nλ = 2d sin θ</i>.</p>
+      <div class="sim-layout">
+        <div>
+          <div class="sim-stage" style="aspect-ratio:16/8"><canvas id="geo"></canvas></div>
+          <div class="sim-stage" style="aspect-ratio:16/7;margin-top:16px"><canvas id="plot"></canvas></div>
+        </div>
+        <aside class="sim-panel">
+          <h3>Controls</h3>
+          <div class="control">
+            <label for="xtal">Crystal reflection</label>
+            <select class="input" id="xtal" style="width:100%">
+              <option value="3.13560">Si(111): d = 3.1356 Å</option>
+              <option value="1.63748">Si(311): d = 1.6375 Å</option>
+              <option value="3.26650">Ge(111): d = 3.2665 Å</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="theta">Bragg angle θ <output id="thOut"></output></label>
+            <input type="range" id="theta" min="4" max="70" step="0.01" value="14.5">
+          </div>
+          <div class="control">
+            <label for="target">Go to energy (keV)</label>
+            <div style="display:flex;gap:6px"><input class="input" id="target" type="number" min="1" max="40" step="0.01" value="8.979" style="flex:1"><button class="btn sm" id="go">Set θ</button></div>
+          </div>
+          <div class="readout" id="read"></div>
+          <div class="control">
+            <label><span><input type="checkbox" id="mirror" checked> Harmonic-rejection mirror</span></label>
+            <label for="cut" style="margin-top:6px">Mirror cut-off <output id="cutOut"></output></label>
+            <input type="range" id="cut" min="5" max="30" step="0.5" value="15">
+          </div>
+          <div class="formula">E[keV] = 12.398 · n / (2d[Å] · sin θ)</div>
+          <p class="muted" style="font-size:13px">In diamond-structure crystals (Si, Ge) the n = 2 reflection, e.g. Si(222), is forbidden by the structure factor. It is very weak but not exactly zero, because of bonding charge and thermal motion. The first strong harmonic is therefore n = 3. The mirror is drawn as a sharp cut-off; in reality reflectivity falls over a range set by the grazing angle and coating (E<sub>c</sub> ∝ 1/angle). Darwin width (bandwidth), glitches and heat load are not modelled.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../assets/js/site.js?v=20261257"></script>
+<script>
+const HC = 12.39842; // keV·Å
+const $ = (id) => document.getElementById(id);
+const geo = $('geo'), plot = $('plot');
+const harmonics = [{ n: 1, allowed: true }, { n: 2, allowed: false }, { n: 3, allowed: true }, { n: 4, allowed: true }];
+const energy = (n, d, thDeg) => HC * n / (2 * d * Math.sin(thDeg * Math.PI / 180));
+
+function fit(c) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, w, h];
+}
+function colors() { return { text: cssVar('--text'), muted: cssVar('--muted'), line: cssVar('--line'), accent: cssVar('--accent'), gold: cssVar('--accent-2'), bad: cssVar('--bad'), good: cssVar('--good'), surface: cssVar('--surface-2') }; }
+
+function drawGeo(th, d) {
+  const [ctx, W, H] = fit(geo); const C = colors();
+  ctx.clearRect(0, 0, W, H);
+  const t = th * Math.PI / 180;
+  const y0 = H * 0.68, gapPx = Math.min(H * 0.3, 70);
+  // crystal 1 at (x1, y0), surface tilted by θ to the beam
+  const x1 = W * 0.38;
+  // reflected beam leaves at 2θ; crystal 2 surface is parallel to crystal 1
+  const dy = gapPx;                     // vertical exit offset (fixed-exit geometry)
+  const x2 = x1 + dy / Math.tan(2 * t); // where the reflected ray hits height y0 - dy
+  const y2 = y0 - dy;
+  const L = 90;
+  function crystal(x, y, flip) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-t);
+    ctx.fillStyle = C.gold; ctx.globalAlpha = 0.85;
+    ctx.fillRect(-L / 2, flip ? -14 : 0, L, 14);
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = C.text; ctx.lineWidth = 1;
+    for (let i = -L / 2 + 6; i < L / 2; i += 8) { ctx.beginPath(); ctx.moveTo(i, flip ? -14 : 0); ctx.lineTo(i, flip ? -2 : 12); ctx.stroke(); }
+    ctx.restore();
+  }
+  crystal(x1, y0, false); crystal(x2, y2, true);
+  // beams
+  ctx.lineWidth = 3; ctx.strokeStyle = C.accent; ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.moveTo(20, y0); ctx.lineTo(x1, y0); ctx.stroke();
+  ctx.strokeStyle = C.good;
+  ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(x2, y2); ctx.lineTo(W - 20, y2); ctx.stroke();
+  // labels
+  ctx.fillStyle = C.muted; ctx.font = '12px "JetBrains Mono", monospace';
+  ctx.fillText('white beam', 24, y0 - 10);
+  ctx.fillText('monochromatic beam', W - 170, y2 - 8);
+  ctx.fillText(`exit offset ≈ 2·gap·cosθ`, W - 190, y2 + 22);
+  // angle arc
+  ctx.strokeStyle = C.text; ctx.lineWidth = 1; ctx.globalAlpha = 0.7;
+  ctx.beginPath(); ctx.arc(x1, y0, 34, -t, 0); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.fillStyle = C.text; ctx.font = '13px "IBM Plex Sans", sans-serif';
+  ctx.fillText(`θ = ${th.toFixed(2)}°`, x1 - 40, y0 + 34);
+  if (x2 > W - 60) { ctx.fillStyle = C.bad; ctx.fillText('Angle too small for this drawing: crystal 2 is off-screen', 20, 24); }
+}
+
+function drawPlot(th, d, cut, useMirror) {
+  const [ctx, W, H] = fit(plot); const C = colors();
+  ctx.clearRect(0, 0, W, H);
+  const pad = { l: 46, r: 14, t: 14, b: 30 };
+  const th0 = 4, th1 = 70, e1 = 40;
+  const X = (x) => pad.l + (x - th0) / (th1 - th0) * (W - pad.l - pad.r);
+  const Y = (e) => H - pad.b - (e / e1) * (H - pad.t - pad.b);
+  // grid
+  ctx.strokeStyle = C.line; ctx.fillStyle = C.muted; ctx.font = '11px "JetBrains Mono", monospace'; ctx.lineWidth = 1;
+  for (let e = 0; e <= e1; e += 10) { ctx.beginPath(); ctx.moveTo(pad.l, Y(e)); ctx.lineTo(W - pad.r, Y(e)); ctx.stroke(); ctx.fillText(e, 14, Y(e) + 4); }
+  for (let a = 10; a <= 70; a += 10) { ctx.fillText(a + '°', X(a) - 8, H - 10); }
+  ctx.save(); ctx.translate(10, pad.t + 60); ctx.rotate(-Math.PI / 2); ctx.restore();
+  ctx.fillText('keV', pad.l + 4, pad.t + 10);
+  // mirror cut-off band
+  if (useMirror) {
+    ctx.fillStyle = C.bad; ctx.globalAlpha = 0.08; ctx.fillRect(pad.l, pad.t, W - pad.l - pad.r, Y(cut) - pad.t);
+    ctx.globalAlpha = 0.7; ctx.setLineDash([5, 4]); ctx.strokeStyle = C.bad;
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(cut)); ctx.lineTo(W - pad.r, Y(cut)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 1; ctx.fillStyle = C.bad; ctx.fillText('mirror cut-off', W - pad.r - 100, Y(cut) - 6);
+  }
+  // curves
+  const cols = { 1: C.good, 2: C.muted, 3: C.gold, 4: C.accent };
+  for (const hm of harmonics) {
+    ctx.strokeStyle = cols[hm.n]; ctx.lineWidth = hm.n === 1 ? 2.4 : 1.6; ctx.setLineDash(hm.allowed ? [] : [3, 4]);
+    ctx.beginPath(); let started = false;
+    for (let a = th0; a <= th1; a += 0.1) {
+      const e = energy(hm.n, d, a); if (e > e1) { started = false; continue; }
+      started ? ctx.lineTo(X(a), Y(e)) : ctx.moveTo(X(a), Y(e)); started = true;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  // marker
+  ctx.strokeStyle = C.text; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(X(th), pad.t); ctx.lineTo(X(th), H - pad.b); ctx.stroke(); ctx.globalAlpha = 1;
+  for (const hm of harmonics) {
+    const e = energy(hm.n, d, th); if (e > e1) continue;
+    ctx.fillStyle = cols[hm.n]; ctx.beginPath(); ctx.arc(X(th), Y(e), hm.allowed ? 5 : 3.5, 0, Math.PI * 2); hm.allowed ? ctx.fill() : ctx.stroke();
+  }
+  // legend
+  ctx.font = '12px "IBM Plex Sans", sans-serif';
+  [['n=1 fundamental', 1], ['n=2 forbidden', 2], ['n=3', 3], ['n=4', 4]].forEach(([l, n], i) => {
+    ctx.fillStyle = cols[n]; ctx.fillRect(W - pad.r - 130, pad.t + 8 + i * 17, 12, 3); ctx.fillText(l, W - pad.r - 112, pad.t + 13 + i * 17);
+  });
+}
+
+function update() {
+  const d = +$('xtal').value, th = +$('theta').value, cut = +$('cut').value, useMirror = $('mirror').checked;
+  $('thOut').textContent = th.toFixed(2) + '°';
+  $('cutOut').textContent = cut.toFixed(1) + ' keV';
+  const lam = 2 * d * Math.sin(th * Math.PI / 180);
+  const rows = [['λ (n=1)', lam.toFixed(4) + ' Å']];
+  for (const hm of harmonics) {
+    const e = energy(hm.n, d, th);
+    let note = '';
+    if (!hm.allowed) note = ' ✕ forbidden*';
+    else if (useMirror && e > cut) note = ' ✕ mirror';
+    else if (hm.n > 1) note = ' ⚠ passes';
+    rows.push([`E${hm.n === 1 ? '' : ' n=' + hm.n}`, e.toFixed(3) + ' keV' + note]);
+  }
+  $('read').innerHTML = rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
+  drawGeo(th, d); drawPlot(th, d, cut, useMirror);
+}
+$('go').onclick = () => {
+  const d = +$('xtal').value, e = +$('target').value;
+  const s = HC / (2 * d * e);
+  if (!(s > 0 && s < 1)) { alert('That energy is out of reach for this crystal.'); return; }
+  $('theta').value = (Math.asin(s) * 180 / Math.PI).toFixed(2); update();
+};
+['xtal', 'theta', 'cut', 'mirror'].forEach((id) => $(id).addEventListener('input', update));
+addEventListener('resize', update); addEventListener('bis-theme', update);
+document.fonts?.ready.then(update);
+$('go').click();
+</script>
+</body>
+</html>

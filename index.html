@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beamline Instrumentation Section · SLRI</title>
+  <meta name="description" content="Beamline Instrumentation Section (BIS), Synchrotron Light Research Institute: team, projects, labs, news and activities, knowledge base, simulations and lab dashboard.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261257">
+</head>
+<body data-page="home" data-root="./">
+<main>
+  <section class="hero">
+    <!-- Live Siam Photon Source (SPS) view: the simulation page in embed mode (same physics, no UI) -->
+    <a class="hero-sps" href="sims/siam-photon.html" aria-label="Open the Siam Photon Source (SPS) simulation">
+      <iframe src="sims/siam-photon.html?embed" title="Siam Photon Source (SPS) animation" loading="eager" tabindex="-1" aria-hidden="true"></iframe>
+      <span class="hero-sps-hint" data-th="เครื่องกำเนิดแสงสยาม (SPS) · สำรวจ →">Siam Photon Source (SPS) · explore →</span>
+    </a>
+    <div class="container">
+      <span class="eyebrow" data-th="สถาบันวิจัยแสงซินโครตรอน">Synchrotron Light Research Institute</span>
+      <h1 data-th="ส่วนพัฒนา<span>อุปกรณ์</span>ระบบลำเลียงแสง">Beamline <span>Instrumentation</span> Section</h1>
+      <p class="lead" id="tagline"></p>
+      <div class="btn-row">
+        <a class="btn primary" href="projects.html" data-th="ผลงานของเรา">See our work</a>
+        <a class="btn" href="team.html" data-th="รู้จักทีมของเรา">Meet the team</a>
+      </div>
+      <div class="hero-stats">
+        <div><b id="st-team">–</b><span data-th="บุคลากร">team members</span></div>
+        <div><b id="st-labs">–</b><span data-th="ห้องปฏิบัติการ">labs</span></div>
+        <div><b id="st-proj">–</b><span data-th="โครงการ">projects</span></div>
+        <div><b id="st-sim">–</b><span data-th="สื่อจำลอง">simulations</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow" data-th="งานของเรา">What we do</span><h2 data-th="ตั้งแต่ต้นกำเนิดแสงจนถึงหัววัด">From source to detector</h2></div>
+      </div>
+      <p class="lead" style="margin-bottom:28px" data-th="เราพัฒนาฮาร์ดแวร์และซอฟต์แวร์ระหว่างวงกักเก็บอิเล็กตรอนกับการทดลอง ได้แก่ ทัศนศาสตร์ ระบบเคลื่อนที่ สุญญากาศ หัววัด อิเล็กทรอนิกส์ และระบบควบคุม เราสนับสนุนทุกบีมไลน์ของเครื่องกำเนิดแสงสยาม และเผยแพร่ความรู้ที่ได้">We develop the hardware and software between the storage ring and the experiment: optics, motion, vacuum, detectors, electronics and controls. We support every beamline of the Siam Photon Source and share what we learn.</p>
+      <div class="grid c3" id="explore"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow" data-th="ล่าสุด">Latest</span><h2 data-th="ข่าวและกิจกรรม">News &amp; activities</h2></div>
+        <a class="btn sm" href="news.html" data-th="ข่าวทั้งหมด →">All news →</a>
+      </div>
+      <div class="grid c3" id="latest"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow" data-th="สิ่งที่เราสร้าง">What we build</span><h2 data-th="โครงการ">Projects</h2></div>
+        <a class="btn sm" href="projects.html" data-th="โครงการทั้งหมด →">All projects →</a>
+      </div>
+      <div class="grid c3" id="recent"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow" data-th="เรียนรู้ผ่านการลงมือ">Learn by doing</span><h2 data-th="สื่อจำลองและเกม">Simulations &amp; games</h2></div>
+        <a class="btn sm" href="sims.html" data-th="สื่อจำลองทั้งหมด →">All simulations →</a>
+      </div>
+      <div class="grid c3" id="sims"></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js?v=20261257"></script>
+<script src="assets/js/site.js?v=20261257"></script>
+<script>
+  const D = BIS;
+  document.getElementById('tagline').textContent = L(D.section.tagline, 'เราออกแบบ สร้าง และดูแลอุปกรณ์ที่เปลี่ยนแสงซินโครตรอนให้เป็นผลการวัด');
+  document.getElementById('st-team').textContent = D.team.filter((p) => !p.placeholder).length;
+  document.getElementById('st-labs').textContent = D.labs.length;
+  document.getElementById('st-proj').textContent = D.projects.length;
+  document.getElementById('st-sim').textContent = D.sims.length;
+
+  const explore = [
+    ['team', 'About us', 'Our mission, team and labs.', 'เกี่ยวกับเรา', 'พันธกิจ บุคลากร และห้องปฏิบัติการ', 'about.html'],
+    ['gallery', 'News & activities', 'Events, visits and milestones of the section.', 'ข่าวและกิจกรรม', 'กิจกรรม การเยี่ยมชม และความคืบหน้าของส่วนงาน', 'news.html'],
+    ['project', 'Research', 'Projects we build and the papers we publish.', 'งานวิจัย', 'โครงการที่เราพัฒนาและผลงานตีพิมพ์', 'projects.html'],
+    ['km', 'Knowledge base', 'Manuals, explainers and recorded talks for staff and students.', 'คลังความรู้', 'คู่มือ บทความอธิบาย และวิดีโอ สำหรับบุคลากรและนักศึกษา', 'km.html'],
+    ['sim', 'Simulations', 'Interactive physics you can run in the browser.', 'สื่อจำลอง', 'สื่อจำลองฟิสิกส์แบบโต้ตอบ ใช้งานบนเบราว์เซอร์', 'sims.html'],
+    ['team', 'Join us', 'Positions and internships.', 'ร่วมงานกับเรา', 'ตำแหน่งงานและการฝึกงาน', 'join.html'],
+  ];
+  document.getElementById('explore').innerHTML = explore.map(([ic, t, p, th, pth, href]) => `
+    <a class="card" href="${href}"><div class="icon">${BIS_ICONS[ic]}</div><h3>${L(t, th)}</h3><p>${L(p, pth)}</p></a>`).join('');
+
+  const fmtDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString(LANG === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('latest').innerHTML = [...D.news].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((n) => `
+    <a class="card" href="news.html#n-${n.date}"><span class="tag muted">${h(n.tag)}</span> <span class="muted" style="font-size:13px">${fmtDate(n.date)}</span>
+      <h3 style="margin-top:8px">${h(L(n.title, n.titleTh))}</h3><p>${h(L(n.summary, n.summaryTh))}</p></a>`).join('');
+
+  document.getElementById('recent').innerHTML = D.projects.slice(0, 6).map((p) => `
+    <a class="card" href="projects.html#${p.id}"><div>${(p.tags || []).map((t) => `<span class="tag muted">${h(t)}</span>`).join('')}</div>
+      <h3 style="margin-top:8px">${h(p.title)}</h3><p>${h(p.summary)}</p></a>`).join('');
+
+  document.getElementById('sims').innerHTML = D.sims.slice(0, 3).map((s) => `
+    <a class="card" href="${s.href}"><div class="icon">${BIS_ICONS[s.icon]}</div><span class="tag alt">${h(s.kind)}</span>
+      <h3 style="margin-top:6px">${h(s.title)}</h3><p>${h(s.summary)}</p><span class="more">${L('Open →', 'เปิด →')}</span></a>`).join('');
+
+</script>
+
+</body>
+</html>

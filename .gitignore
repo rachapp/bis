@@ -1,0 +1,9 @@
+# macOS / editors
+.DS_Store
+*.swp
+.vscode/
+# never publish originals or drafts (they live outside bis/ anyway)
+photos-original/
+drafts/
+*.zip
+.claude/

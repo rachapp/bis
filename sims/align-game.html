@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample alignment challenge · BIS · SLRI</title>
+  <meta name="description" content="Align a z_bottom / swivel / top_z stack to the X-ray beam: put the stage top on the swivel's centre of rotation, half-cut and level the empty stage, then load a thin sample and correct its height with top_z. Ray-traced beam, step-and-dwell scans, photodiode in a.u.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261257">
+  <style>
+    .game { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+    @media (max-width: 1060px) { .game { grid-template-columns: 1fr; } }
+    .stage-wrap { display: grid; gap: 16px; }
+    .panel-dark { position: relative; background: var(--navy); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .panel-dark canvas { display: block; width: 100%; }
+    .panel-dark .lbl { position: absolute; top: 10px; left: 12px; font-size: 12px; color: rgba(255,255,255,.65); font-family: var(--mono); pointer-events: none; }
+    .panel-dark .lbl.b { top: auto; bottom: 8px; }
+    .panel-dark .tools { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; }
+    .panel-dark .tools button { font: 12px var(--mono); background: #1d3458; color: #fff; border: 1px solid #2a4470; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+    .panel-dark .tools button:disabled { opacity: .4; cursor: not-allowed; }
+    .panel-dark .tools button.on { background: #2a78d6; border-color: #2a78d6; }
+    #cam { height: 360px; background: #070b12; } #side { height: 240px; } #plot { height: 270px; cursor: crosshair; } #foot { height: 160px; }
+
+    .mc { background: #0b1628; color: #d7e3f2; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); font-family: var(--mono); font-size: 12.5px; border: 1px solid #1d3458; }
+    .mc h3 { font-family: var(--font-head); color: #fff; font-size: 14px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .mc .sect { border: 1px solid #1d3458; border-radius: 10px; padding: 10px; margin-bottom: 12px; background: #0f1d33; }
+    .mc .sect-t { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8fa6c4; margin-bottom: 8px; }
+    .axis { display: grid; grid-template-columns: 84px 1fr; gap: 6px 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed #1d3458; }
+    .axis:last-child { border-bottom: 0; }
+    .axis .nm { font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .lamp { width: 9px; height: 9px; border-radius: 50%; background: #2e9e5b; box-shadow: 0 0 6px #2e9e5b; flex: none; }
+    .lamp.mv { background: #f3c623; box-shadow: 0 0 6px #f3c623; }
+    .rb { background: #050b16; border: 1px solid #1d3458; border-radius: 6px; padding: 5px 8px; color: #afd136; font-size: 15px; text-align: right; letter-spacing: .04em; }
+    .rb small { color: #6f86a6; font-size: 11px; margin-left: 4px; }
+    .ctl { grid-column: 2; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .mc input, .mc select { font: inherit; font-size: 12.5px; background: #050b16; color: #fff; border: 1px solid #2a4470; border-radius: 6px; padding: 4px 6px; width: 92px; }
+    .mc input.sm { width: 74px; }
+    .mc button { font: inherit; font-size: 12px; background: #1d3458; color: #fff; border: 1px solid #2a4470; border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+    .mc button:hover:not(:disabled) { border-color: #47a2da; }
+    .mc button.go { background: #2a78d6; border-color: #2a78d6; }
+    .mc button.stop { background: #a33; border-color: #c44; }
+    .mc button:disabled { opacity: .4; cursor: not-allowed; }
+    .mc .grid2 { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; }
+    .mc .pd { font-size: 22px; color: #afd136; text-align: right; background: #050b16; border: 1px solid #1d3458; border-radius: 6px; padding: 6px 10px; }
+    .mc .status { margin-top: 8px; color: #8fa6c4; min-height: 1.4em; }
+    .mc .hintline { color: #6f86a6; font-size: 11.5px; margin-top: 6px; line-height: 1.5; }
+    .phase-t { font-family: var(--font); font-size: 12.5px; color: #8fa6c4; margin: 8px 0 2px; font-weight: 600; }
+    .steps-mini { list-style: none; padding: 0; margin: 0; font-family: var(--font); font-size: 13px; }
+    .steps-mini li { padding: 3px 0 3px 22px; position: relative; color: #8fa6c4; }
+    .steps-mini li::before { content: '○'; position: absolute; left: 4px; }
+    .steps-mini li.done { color: #fff; } .steps-mini li.done::before { content: '✓'; color: #46d39a; font-weight: 700; }
+    .banner-ok { border: 1px solid #46d39a; background: rgba(70,211,154,.12); color: #fff; border-radius: 8px; padding: 8px 10px; font-family: var(--font); font-size: 13.5px; margin-top: 8px; }
+    .phase3[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+    .phase3 input[type=range] { width: 100%; accent-color: #47a2da; }
+    .warn { border: 1px solid #e0912a; background: rgba(224,145,42,.14); color: #fff; border-radius: 8px; padding: 8px 10px; font-family: var(--font); font-size: 13.5px; margin-top: 8px; }
+  </style>
+</head>
+<body data-page="sims" data-root="../">
+<main>
+  <section class="section" style="padding-top:28px">
+    <div class="container">
+      <div class="breadcrumb"><a href="../sims.html">Simulations</a> / Sample alignment challenge</div>
+      <h1 style="font-size:32px">Sample alignment challenge</h1>
+      <p class="lead" style="margin-bottom:20px">A <b>z_bottom</b> stage carries a <b>±5° swivel</b> whose centre of rotation (COR) is 50 mm above its top, and a <b>top_z</b> stage sits on the swivel. The stack starts below the beam. First align the empty stage: lower top_z so its top is on the COR, raise z_bottom to catch the beam, then half-cut and level it, so the COR sits on the beam. Then load a thin sample and correct its height with top_z, which keeps the COR on the beam. The beam is cut by a slit and ray-traced through every part to a detector slit and photodiode.</p>
+
+      <div class="game">
+        <div class="stage-wrap">
+          <div class="panel-dark"><span class="lbl">SIDE CAMERA · <span id="camScale"></span></span>
+            <div class="tools"><button id="zoomBtn" title="Zoom on the COR">×1</button><button id="rockBtn" title="Rock pitch to +5° and −5° and keep both images as outlines">Rock ±5°</button><button id="clrBtn" title="Clear the rock outlines">Clear</button></div>
+            <canvas id="cam"></canvas></div>
+          <div class="panel-dark"><span class="lbl">BEAM RAY TRACE · side view (vertical in µm, horizontal ±45 mm)</span><span class="lbl b" id="sideInfo" style="left:50%;transform:translateX(-50%)"></span><canvas id="side"></canvas></div>
+          <div class="panel-dark"><span class="lbl" id="plotTitle">SCAN · set up a scan in the controller and press Start</span><span class="lbl" id="cursor" style="left:auto;right:12px"></span><canvas id="plot"></canvas></div>
+          <div class="panel-dark"><span class="lbl">TOP VIEW · beam footprint on the sample at grazing angle α</span><span class="lbl b" id="footInfo" style="left:auto;right:12px"></span><canvas id="foot"></canvas></div>
+        </div>
+
+        <aside class="mc" aria-label="Motor controller">
+          <h3>MOTOR CONTROLLER <span style="font-family:var(--mono);font-size:11px;color:#8fa6c4">BIS-MC · 3 axes</span></h3>
+
+          <div class="sect">
+            <div class="sect-t">Axes</div>
+            <div id="axes"></div>
+            <div class="hintline">Type a set point and press Move, or jog by the step size. A moving axis lights amber.</div>
+          </div>
+
+          <div class="sect">
+            <div class="sect-t">Beam slit (300 mm before the COR)</div>
+            <div class="grid2"><span>Vertical gap</span><span><input class="sm" id="bs" type="number" min="5" max="400" step="5" value="50"> µm</span></div>
+            <div class="hintline">The unfocused beam is cut by this slit, so the gap sets the beam height. Use ≈ 50 µm for alignment. The flux scales with the gap.</div>
+          </div>
+
+          <div class="sect">
+            <div class="sect-t">Detector</div>
+            <div class="grid2">
+              <span>Photodiode</span><div class="pd" id="pd">–</div>
+              <span>Det. slit</span><select id="ds" title="Vertical gap of the slit in front of the photodiode, 500 mm after the COR"><option value="50">0.05 mm</option><option value="100" selected>0.10 mm</option><option value="500">0.50 mm</option><option value="10000">open (10 mm PD)</option></select>
+            </div>
+            <div class="hintline">A wide detector slit also collects the beam reflected off the sample, which skews the rocking curve.</div>
+          </div>
+
+          <div class="sect">
+            <div class="sect-t">Relative scan (step and dwell)</div>
+            <div class="grid2">
+              <span>Axis</span><select id="sAxis"><option value="zb">z_bottom</option><option value="pitch">pitch</option><option value="zt">top_z</option></select>
+              <span>From / to</span><span><input class="sm" id="sFrom" type="number" step="any"> <input class="sm" id="sTo" type="number" step="any"> <span id="sUnit"></span></span>
+              <span>Points</span><input class="sm" id="sN" type="number" min="5" max="201" value="81">
+              <span>Dwell (s)</span><input class="sm" id="sDwell" type="number" min="0.01" max="2" step="0.01" value="0.05">
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+              <button class="go" id="start">▶ Start scan</button><button class="stop" id="abort" disabled>■ Abort</button>
+              <button id="toCursor" disabled title="Move the scanned axis to the point clicked on the plot">Move to cursor</button>
+            </div>
+            <div class="status" id="status">Idle</div>
+          </div>
+
+          <div class="sect">
+            <div class="sect-t">Procedure</div>
+            <div class="phase-t">Phase 1 · empty stage</div>
+            <ul class="steps-mini">
+              <li id="c1">The stage starts below the beam with the top_z carriage high. Camera (zoom on the COR): lower <b>top_z</b> until the stage top passes through the COR crosshair. Check with Rock ±5°: the two outlines must cross on the crosshair</li>
+              <li id="c2">Raise <b>z_bottom</b> to catch the beam (coarse scan up from 0), then half-cut the stage top with finer z_bottom scans. This puts the COR on the beam</li>
+              <li id="c3">Rock <b>pitch</b> to level the stage, then iterate the half-cut and rocking</li>
+            </ul>
+            <div class="phase-t">Phase 2 · thin sample</div>
+            <ul class="steps-mini">
+              <li id="c4">Load the sample (unknown thickness and wedge)</li>
+              <li id="c5">Half-cut with <b>top_z</b>, not z_bottom, so the COR stays on the beam</li>
+              <li id="c6">Rock <b>pitch</b> to the peak, then iterate the top_z half-cut and rocking</li>
+            </ul>
+            <div id="ok1"></div>
+            <div style="display:flex;gap:6px;margin-top:10px"><button class="go" id="loadBtn" disabled>Load sample</button><button id="newSetup">New setup</button></div>
+          </div>
+
+          <div class="sect phase3" id="phase3" aria-disabled="true">
+            <div class="sect-t">Phase 3 · Beam slit for grazing incidence</div>
+            <div class="hintline" style="margin:0 0 8px;font-family:var(--font);font-size:12.5px">The XRR scan starts at α = <b id="aMinTxt"></b>. The footprint L = h / sin α must stay on the <b>20 mm</b> sample, but a wider slit gives more flux. Open the beam slit as wide as it can go while the footprint still fits.</div>
+            <div class="grid2">
+              <span>α (deg)</span><span><input type="range" id="alpha" min="0.05" max="2" step="0.01"> <span id="aOut"></span></span>
+              <span>Beam slit h</span><span><input type="range" id="gap" min="5" max="400" step="5" value="50"> <span id="gOut"></span></span>
+              <span>Footprint</span><span id="fpOut"></span>
+              <span>On sample</span><span id="onOut"></span>
+            </div>
+            <div style="margin-top:10px"><button class="go" id="check2">Check slit</button></div>
+            <div id="ok2"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>What is modelled</h3>
+        <p><b>Stack (lab heights at all motors zero).</b> z_bottom 0–100 mm: a housing with a carriage inside, travel 0 to +10 mm (up only), carrying everything above. The swivel occupies 100–140 mm and rotates ±5° on an arc guide about a COR at 190 mm, 50 mm above its top. top_z occupies 140–220 mm: a housing fixed to the swivel and a carriage that moves along the swivel's normal, with the empty stage top at 220 mm. The beam passes 3–7 mm above the COR (exact height unknown), so the stack starts below it: first lower top_z onto the COR, then raise z_bottom to catch the beam. The swivel's zero is off level by an unknown amount.</p>
+        <p><b>Why two phases.</b> For a surface a distance <i>d</i> from the COR, the height where it meets the beam is <i>z<sub>COR</sub> + d / cos φ</i>, where φ is the tilt. So <i>d</i> barely shows in the beam scans: 0.04 µm at 0.35° for d = 2 mm, but 2.7 µm at 3° and 7.6 µm at 5°. It is set with the side camera, whose crosshair marks the calibrated COR. Once the empty stage top is on the COR and half-cut, the COR is on the beam. A sample loaded later is half-cut with top_z, which moves the surface back onto the COR without moving the COR off the beam.</p>
+        <p><b>Beam (ray-traced).</b> The unfocused beam (σ ≈ 1 mm) is cut by a slit 300 mm upstream, and 481 parallel rays fill the opening. Each ray is traced against every part of the stack. The stage top is machined metal and absorbs. The sample is Si: a ray hitting its top surface is reflected at 2φ with the Fresnel reflectivity at 10 keV (δ = 4.9×10⁻⁶, β = 7.4×10⁻⁸, θc ≈ 0.18°). Rays end at a detector slit 500 mm downstream. The photodiode reads dark + G·(transmitted fraction) in arbitrary units, with about 0.4 % noise. Slit diffraction, divergence and refraction of transmitted rays are ignored. <b>Scans</b> step, wait for the move, dwell, read, then return to the start position.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../assets/js/site.js?v=20261257"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const DEG = Math.PI / 180, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rnd = (a) => (Math.random() * 2 - 1) * a;
+
+/* ================= constants (µm) ================= */
+const COR0 = 190000;            // COR height at z_bottom = 0
+const R_ARC = 60000;            // swivel arc-guide radius about the COR
+const TOP0 = 30000;             // empty stage top above the COR at top_z = 0 (220 − 190 mm)
+const HALF_TOP = 38000;         // half-length of the stage top (76 mm)
+const L_S = 20000;              // sample length
+const SIGMA0 = 1000, SLIT_X = -300000, X_DET = 500000;
+const DELTA = 4.9e-6, BETA = 7.4e-8, DARK = 150, NR = 481;
+const D_TOL = 25;               // µm, required |surface − COR|
+let slitGap = 50;
+
+function rays(gap = slitGap) {
+  const out = [], dy = gap / (NR - 1);
+  for (let i = 0; i < NR; i++) { const y = -gap / 2 + i * dy; out.push([y, Math.exp(-y * y / (2 * SIGMA0 * SIGMA0)) * dy / 100]); }
+  return out;
+}
+const openFrac = () => rays().reduce((s, r) => s + r[1], 0);
+const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+function fresnelR(a) {
+  const x = a * a - 2 * DELTA, y = 2 * BETA, m = Math.hypot(x, y);
+  const sr = Math.sqrt((m + x) / 2), si = Math.sqrt(Math.max(0, (m - x) / 2));
+  const nr = a - sr, ni = -si, dr = a + sr, di = si;
+  return (nr * nr + ni * ni) / (dr * dr + di * di);
+}
+
+/* ================= motors ================= */
+const M = {
+  zb:    { name: 'z_bottom', unit: 'mm',  dp: 4, pos: 0, target: 0, speed: 1.5, step: 0.010, lo: 0, hi: 10 },
+  pitch: { name: 'pitch',    unit: 'deg', dp: 4, pos: 0, target: 0, speed: 1.5, step: 0.010, lo: -5, hi: 5 },
+  zt:    { name: 'top_z',    unit: 'mm',  dp: 4, pos: 0, target: 0, speed: 3.0, step: 0.010, lo: -35, hi: 5 },
+};
+
+/* ================= geometry ================= */
+let truth, sample = null, G;
+function newTruth() {
+  truth = { c0: 5000 + rnd(2000), thp: rnd(0.3) };   // beam 3–7 mm above the COR at z_bottom = 0 (unknown); swivel zero off level
+  G = 7.5e4 + Math.random() * 2e4;
+}
+const arcPts = (sign, n = 24) => { const p = []; for (let i = 0; i <= n; i++) { const x = -30000 + 60000 * i / n; p.push([x, -Math.sqrt(R_ARC * R_ARC - x * x)]); } return sign > 0 ? p : p.reverse(); };
+// All parts, in lab coordinates relative to the beam centre (x along the beam, y up, µm).
+function geom(zb = M.zb.pos, th = M.pitch.pos, zt = M.zt.pos) {
+  const zbeam = COR0 + truth.c0, zc = COR0 + zb * 1000;
+  const a = (th - truth.thp) * DEG, c = Math.cos(a), s = Math.sin(a);
+  const fix = ([x, z]) => [x, z - zbeam];                                       // fixed base
+  const zbf = ([x, z]) => [x, z + zb * 1000 - zbeam];                           // moves with z_bottom
+  const sw = ([x, y]) => [x * c - y * s, x * s + y * c + zc - zbeam];           // swivel frame (origin at COR)
+  const ct = ([x, y]) => sw([x, y + zt * 1000]);                                // top_z carriage
+  const sm = ([x, y]) => ct([x, TOP0 + y]);                                     // on the stage top (origin at its centre)
+  const parts = {
+    zbCar:  [[-76000, 20000], [76000, 20000], [76000, 100000], [-76000, 100000]].map(zbf),                    // z_bottom carriage
+    base:   [[-90000, 0], [90000, 0], [90000, 15000], [-90000, 15000]].map(fix),                              // z_bottom housing floor
+    zbWallL: [[-90000, 15000], [-78000, 15000], [-78000, 92000], [-90000, 92000]].map(fix),                  // housing walls
+    zbWallR: [[78000, 15000], [90000, 15000], [90000, 92000], [78000, 92000]].map(fix),
+    swLow:  [[-40000, 100000], [40000, 100000], [40000, 134000], [30000, 134000], ...arcPts(-1).map(([x, y]) => [x, y + COR0]), [-30000, 134000], [-40000, 134000]].map(zbf),
+    swUp:   [...arcPts(1), [30000, -50000], [-30000, -50000]].map(sw),
+    floor:  [[-45000, -50000], [45000, -50000], [45000, -40000], [-45000, -40000]].map(sw),
+    wallL:  [[-45000, -40000], [-38500, -40000], [-38500, -12000], [-45000, -12000]].map(sw),
+    wallR:  [[38500, -40000], [45000, -40000], [45000, -12000], [38500, -12000]].map(sw),
+    car:    [[-HALF_TOP, TOP0], [HALF_TOP, TOP0], [HALF_TOP, -8000], [-HALF_TOP, -8000]].map(ct),
+  };
+  const g = { zbeam, zc: zc - zbeam, parts, sw, ct, sm, a };
+  let refSw;
+  if (sample) {
+    const tw = Math.tan(sample.ws * DEG), x0 = sample.xs;
+    const S = [[x0 - L_S / 2, sample.t + (L_S / 2) * tw], [x0 + L_S / 2, sample.t - (L_S / 2) * tw], [x0 + L_S / 2, 0], [x0 - L_S / 2, 0]];
+    parts.sample = S.map(sm);
+    refSw = [S[0], S[1]].map(([x, y]) => [x, y + TOP0 + zt * 1000]);
+    g.tilt = a - sample.ws * DEG;
+  } else {
+    refSw = [[-HALF_TOP, TOP0 + zt * 1000], [HALF_TOP, TOP0 + zt * 1000]];
+    g.tilt = a;
+  }
+  // signed distance of the reference surface from the COR (swivel frame)
+  const ux = refSw[1][0] - refSw[0][0], uy = refSw[1][1] - refSw[0][1], ul = Math.hypot(ux, uy);
+  g.d = (refSw[0][0] * -uy + refSw[0][1] * ux) / ul;
+  g.ref = sample ? [parts.sample[0], parts.sample[1]] : [parts.car[0], parts.car[1]];
+  return g;
+}
+function beamHeight(g = geom()) { const [P, Q] = g.ref; return P[1] + (0 - P[0]) * (Q[1] - P[1]) / (Q[0] - P[0]); }
+const TRACE = ['car', 'wallL', 'wallR', 'floor', 'swUp', 'sample'];
+function trace(y, g) {
+  let best = null;
+  for (const k of TRACE) {
+    const poly = g.parts[k]; if (!poly) continue;
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i], q = poly[(i + 1) % poly.length];
+      if ((p[1] - y) * (q[1] - y) > 0 || p[1] === q[1]) continue;
+      const x = p[0] + (y - p[1]) * (q[0] - p[0]) / (q[1] - p[1]);
+      if (!best || x < best.x) best = { x, k, edge: i };
+    }
+  }
+  if (!best) return { kind: 'pass', yDet: y, R: 1 };
+  if (best.k === 'sample' && best.edge === 0 && g.tilt > 0) {
+    const a = g.tilt; return { kind: 'refl', xHit: best.x, yDet: y + Math.tan(2 * a) * (X_DET - best.x), R: fresnelR(a), a };
+  }
+  return { kind: 'abs', xHit: best.x };
+}
+function transmitted(g = geom()) {
+  const ds = +$('ds').value / 2; let s = 0;
+  for (const [y, w] of rays()) { const r = trace(y, g); if (r.kind !== 'abs' && Math.abs(r.yDet) <= ds) s += w * r.R; }
+  return s;
+}
+function readPD() { const s = G * transmitted(); return Math.max(0, DARK + s + (0.004 * s + 40) * gauss()); }
+
+/* ================= motor controller UI ================= */
+$('axes').innerHTML = Object.entries(M).map(([k, m]) => `
+  <div class="axis" data-k="${k}">
+    <span class="nm"><span class="lamp" id="lamp-${k}"></span>${m.name}</span>
+    <div class="rb"><span id="rb-${k}">0</span><small>${m.unit}</small></div>
+    <div class="ctl">
+      <input id="sp-${k}" type="number" step="any" title="Set point (${m.unit}), range ${m.lo} to ${m.hi}">
+      <button data-act="move">Move</button>
+      <button data-act="jm">−</button><input class="sm" id="st-${k}" type="number" step="any" value="${m.step}" title="Jog step (${m.unit})"><button data-act="jp">+</button>
+      <button data-act="stop" title="Stop">■</button>
+    </div>
+  </div>`).join('');
+document.querySelectorAll('.axis').forEach((row) => row.addEventListener('click', (e) => {
+  const act = e.target.dataset.act; if (!act) return;
+  const k = row.dataset.k, m = M[k];
+  if (act === 'stop') { m.target = m.pos; return; }
+  if (busy) return;
+  if (act === 'move') { const v = parseFloat($('sp-' + k).value); if (!isNaN(v)) moveTo(k, v); }
+  if (act === 'jm' || act === 'jp') { const s = Math.abs(parseFloat($('st-' + k).value) || m.step); moveTo(k, m.target + (act === 'jp' ? s : -s)); }
+}));
+function moveTo(k, v) {
+  const m = M[k]; m.target = Math.min(m.hi, Math.max(m.lo, v));
+  if (k !== 'pitch' && !busy) ghosts = [];
+  if (m._done) { const f = m._done; m._done = null; f(); }
+  return new Promise((res) => { m._done = res; });
+}
+const moving = () => Object.values(M).some((m) => Math.abs(m.pos - m.target) > 1e-9);
+
+/* ================= scans ================= */
+let busy = false, abortFlag = false, scan = null, cursorX = null, nScans = 0, phase = 1, warned = false;
+const SCAN_DEFAULTS = { zb: [0, 10, 101], pitch: [-0.5, 0.5, 41], zt: [-1, 1, 81] };
+function setScanDefaults() { const k = $('sAxis').value, [a, b, n] = SCAN_DEFAULTS[k]; $('sFrom').value = a; $('sTo').value = b; $('sN').value = n; $('sUnit').textContent = M[k].unit; }
+$('sAxis').addEventListener('change', setScanDefaults); setScanDefaults();
+function setBusy(b) { busy = b; $('start').disabled = b; $('rockBtn').disabled = b; $('abort').disabled = !b; }
+$('start').onclick = async () => {
+  if (busy || moving()) return;
+  const k = $('sAxis').value, m = M[k], c = m.pos;
+  const a = parseFloat($('sFrom').value), b = parseFloat($('sTo').value), n = Math.max(5, Math.min(201, parseInt($('sN').value) || 41));
+  if (isNaN(a) || isNaN(b) || a === b) { $('status').textContent = 'Set a valid scan range'; return; }
+  const dwell = Math.max(0.01, parseFloat($('sDwell').value) || 0.05);
+  scan = { k, xs: [], ys: [], from: c + a, to: c + b }; cursorX = null; abortFlag = false; nScans++; setBusy(true);
+  $('toCursor').disabled = true; $('cursor').textContent = '';
+  $('plotTitle').textContent = `#${nScans} dscan ${m.name} ${a} ${b} ${n - 1} ${dwell}`;
+  for (let i = 0; i < n && !abortFlag; i++) {
+    const x = c + a + (b - a) * i / (n - 1);
+    $('status').textContent = `Scanning ${m.name}: point ${i + 1}/${n} · moving`;
+    await moveTo(k, x); if (abortFlag) break;
+    $('status').textContent = `Scanning ${m.name}: point ${i + 1}/${n} · dwell ${dwell} s`;
+    await sleep(dwell * 1000);
+    scan.xs.push(m.pos); scan.ys.push(readPD());
+  }
+  const msg = abortFlag ? `Aborted after ${scan.xs.length} points; ${m.name} returned to ${c.toFixed(m.dp)} ${m.unit}.` : `Scan done (${scan.xs.length} points), returned to start. Click the plot, then "Move to cursor".`;
+  $('status').textContent = `Returning ${m.name} to start position…`;
+  await moveTo(k, c);
+  $('status').textContent = msg; setBusy(false);
+};
+$('abort').onclick = () => { abortFlag = true; };
+$('toCursor').onclick = async () => {
+  if (cursorX === null || busy || !scan) return;
+  const k = scan.k; await moveTo(k, cursorX);
+  $('sp-' + k).value = M[k].pos.toFixed(M[k].dp);
+  if (phase === 1 && k === 'zb') $('c2').classList.add('done');
+  if (phase === 1 && k === 'pitch') $('c3').classList.add('done');
+  if (phase === 2 && k === 'zt') $('c5').classList.add('done');
+  if (phase === 2 && k === 'pitch') $('c6').classList.add('done');
+};
+
+/* ================= camera ================= */
+let ghosts = [], zoom = 1;
+$('rockBtn').onclick = async () => {
+  if (busy || moving()) return;
+  const p = M.pitch.pos; ghosts = []; abortFlag = false; setBusy(true);
+  for (const s of [5, -5]) {
+    $('status').textContent = `Rocking: pitch to ${s > 0 ? '+' : ''}${s}°`;
+    await moveTo('pitch', s); if (abortFlag) break;
+    await sleep(250); const g = geom();
+    ghosts.push({ s, ref: g.ref.map(([x, y]) => [x, y + g.zbeam]), body: (g.parts.sample || g.parts.car).map(([x, y]) => [x, y + g.zbeam]) });
+  }
+  $('status').textContent = 'Rocking: back to start'; await moveTo('pitch', p);
+  $('status').textContent = abortFlag ? 'Rock aborted' : 'Rock done. If the two outlines cross on the crosshair, the surface is on the COR.';
+  setBusy(false); if (!abortFlag && phase === 1) $('c1').classList.add('done');
+};
+$('clrBtn').onclick = () => { ghosts = []; };
+$('zoomBtn').onclick = () => { zoom = zoom === 1 ? 10 : zoom === 10 ? 100 : 1; $('zoomBtn').textContent = `×${zoom}`; $('zoomBtn').classList.toggle('on', zoom > 1); };
+
+function fit(c) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+const GREEN = '#afd136', BLUE = '#47a2da', DIM = 'rgba(255,255,255,.55)', ORANGE = '#ff9a3c';
+const poly = (g, pts, f) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); f(); };
+const COLORS = { base: '#1c2c42', zbWallL: '#1c2c42', zbWallR: '#1c2c42', zbCar: '#2c4262', swLow: '#3a5274', swUp: '#56789f', floor: '#33507a', wallL: '#33507a', wallR: '#33507a', car: '#6d8cb6', sample: '#d3dae3' };
+
+function drawCam() {
+  const [g, W, H] = fit($('cam'));
+  const G0 = geom(), zcAbs = G0.zc + G0.zbeam;
+  const fieldH = 250000 / zoom, s = (H - 20) / fieldH;
+  const cz = zoom === 1 ? 118000 : zcAbs, cx = zoom === 1 ? W * 0.42 : W / 2;
+  const P = ([x, z]) => [cx + x * s, H / 2 + 6 - (z - cz) * s];
+  const abs = (pts) => pts.map(([x, y]) => P([x, y + G0.zbeam]));
+  for (const k of ['zbCar', 'base', 'zbWallL', 'zbWallR', 'swLow', 'swUp', 'floor', 'wallL', 'wallR', 'car', 'sample']) {
+    if (!G0.parts[k]) continue; g.fillStyle = COLORS[k]; poly(g, abs(G0.parts[k]), () => g.fill());
+  }
+  // reference surface
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); const [r0, r1] = abs(G0.ref); g.moveTo(...r0); g.lineTo(...r1); g.stroke();
+  // rock outlines
+  ghosts.forEach((gh) => {
+    g.strokeStyle = gh.s > 0 ? '#5ad1ff' : '#ff6bd6'; g.setLineDash([5, 4]); g.lineWidth = 1.3;
+    poly(g, gh.body.map(P), () => g.stroke()); g.setLineDash([]);
+    const [a0, a1] = gh.ref.map(P), t = zoom === 1 ? 1 : 0.95; g.beginPath(); g.moveTo(...a0); g.lineTo(...a1); g.stroke();
+    g.fillStyle = g.strokeStyle; g.font = '11px "JetBrains Mono", monospace'; g.fillText(`${gh.s > 0 ? '+' : '−'}5°`, W - 40, gh.s > 0 ? 40 : 56);
+  });
+  // beam: visible on the fluorescent screen only to about 1 mm, so it is drawn in the overview only
+  if (zoom === 1) { const [, by] = P([0, G0.zbeam]); g.strokeStyle = 'rgba(175,209,54,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, by); g.lineTo(W, by); g.stroke(); g.fillStyle = GREEN; g.font = '11px "JetBrains Mono", monospace'; g.fillText('X-ray beam →', 48, by - 5); }
+  // COR crosshair (calibrated, follows the z_bottom encoder)
+  const [ox, oy] = P([0, zcAbs]);
+  g.strokeStyle = ORANGE; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ox - 16, oy); g.lineTo(ox + 16, oy); g.moveTo(ox, oy - 16); g.lineTo(ox, oy + 16); g.stroke();
+  g.beginPath(); g.arc(ox, oy, 6, 0, 7); g.stroke();
+  g.font = '11px "JetBrains Mono", monospace'; g.fillStyle = ORANGE; g.fillText('COR', ox + 10, oy - 9);
+  if (zoom === 1) {
+    // z ruler (lab, mm) and part labels
+    g.fillStyle = DIM; g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1;
+    for (let z = 0; z <= 240; z += 20) { const [, y] = P([0, z * 1000]); if (y < 44 || y > H - 4) continue; g.beginPath(); g.moveTo(34, y); g.lineTo(40, y); g.stroke(); if (z % 40 === 0) g.fillText(String(z), 6, y + 4); }
+    g.fillText('z (mm)', 6, 40);
+    const lab = (txt, z) => { const [, y] = P([0, z]); const [xr] = P([95000, 0]); g.fillStyle = '#cfe0f5'; g.fillText(txt, xr, y + 4); };
+    lab('top_z carriage', G0.parts.car[0][1] + G0.zbeam - 6000);
+    lab('top_z housing', 147000 + M.zb.pos * 1000);
+    lab('swivel ±5°, arc about COR', 125000 + M.zb.pos * 1000);
+    lab('z_bottom carriage', 60000 + M.zb.pos * 1000); lab('z_bottom housing', 8000);
+  } else {
+    const bar = zoom === 10 ? 2000 : 200; g.fillStyle = '#fff'; g.fillRect(W - 20 - bar * s, H - 18, bar * s, 3); g.fillText(`${bar >= 1000 ? bar / 1000 + ' mm' : bar + ' µm'}`, W - 20 - bar * s, H - 24);
+  }
+  $('camScale').textContent = zoom === 1 ? 'overview, lab heights in mm' : `zoom on the COR · ${(fieldH / 1000).toFixed(1)} mm tall · ${(1 / s).toFixed(1)} µm/px`;
+}
+
+/* ---- beam ray trace ---- */
+function drawSide() {
+  const [g, W, H] = fit($('side'));
+  const G0 = geom(), XW = 45000, YW = Math.max(60, slitGap * 0.8), xr = W - 150, xl = 70;
+  const X = (x) => xl + (x + XW) / (2 * XW) * (xr - xl), Y = (y) => H / 2 + 6 - y / YW * (H / 2 - 30);
+  const dsHalf = +$('ds').value / 2;
+  const gt = Y(slitGap / 2), gb = Y(-slitGap / 2);
+  g.fillStyle = 'rgba(175,209,54,.10)'; g.fillRect(0, 8, 16, H - 16);
+  g.fillStyle = '#5b6b82'; if (gt > 10) g.fillRect(16, 8, 6, gt - 8); if (gb < H - 10) g.fillRect(16, gb, 6, H - 8 - gb);
+  g.strokeStyle = DIM; g.lineWidth = 1; g.beginPath(); g.moveTo(36, 30); g.lineTo(46, H - 30); g.moveTo(42, 30); g.lineTo(52, H - 30); g.stroke();
+  g.save(); g.beginPath(); g.rect(xl, 0, xr - xl, H); g.clip();
+  for (const k of ['swUp', 'floor', 'wallL', 'wallR', 'car', 'sample']) { const p = G0.parts[k]; if (!p) continue; g.fillStyle = COLORS[k]; poly(g, p.map(([x, y]) => [X(x), Y(y)]), () => g.fill()); }
+  const [r0, r1] = G0.ref; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(r0[0]), Y(r0[1])); g.lineTo(X(r1[0]), Y(r1[1])); g.stroke();
+  const hits = [];
+  for (let k = 0; k <= 40; k++) {
+    const y = -slitGap / 2 + slitGap * k / 40, r = trace(y, G0);
+    g.lineWidth = 1.1; g.strokeStyle = 'rgba(175,209,54,.75)'; g.beginPath(); g.moveTo(xl, Y(y));
+    if (r.kind === 'pass') { g.lineTo(xr, Y(y)); g.stroke(); hits.push([r.yDet, 1, false]); continue; }
+    g.lineTo(X(r.xHit), Y(y)); g.stroke();
+    if (r.kind === 'abs') { g.fillStyle = '#ff6b7a'; g.fillRect(X(r.xHit) - 1.5, Y(y) - 1.5, 3, 3); continue; }
+    const yEnd = y + Math.tan(2 * r.a) * (XW - r.xHit);
+    g.strokeStyle = `rgba(90,209,255,${0.75 * Math.max(0.15, r.R)})`; g.beginPath(); g.moveTo(X(r.xHit), Y(y)); g.lineTo(xr, Y(yEnd)); g.stroke();
+    hits.push([r.yDet, r.R, true]);
+  }
+  g.restore();
+  g.strokeStyle = DIM; g.lineWidth = 1; g.beginPath(); g.moveTo(xr + 8, 30); g.lineTo(xr + 18, H - 30); g.moveTo(xr + 14, 30); g.lineTo(xr + 24, H - 30); g.stroke();
+  const sx = W - 70, top = Y(dsHalf), bot = Y(-dsHalf);
+  g.fillStyle = '#5b6b82'; if (top > 14) g.fillRect(sx, 8, 6, top - 8); if (bot < H - 8) g.fillRect(sx, bot, 6, H - 8 - bot);
+  g.fillStyle = '#2a3b57'; g.fillRect(sx + 20, 14, 26, H - 28);
+  hits.forEach(([yd, R, refl]) => {
+    const ok = Math.abs(yd) <= dsHalf, yy = Math.max(10, Math.min(H - 10, Y(yd)));
+    g.fillStyle = refl ? `rgba(90,209,255,${Math.max(0.2, R)})` : 'rgba(175,209,54,.8)';
+    g.fillRect(ok ? sx + 22 : sx - 12, yy - 1, ok ? 22 : 8, 2);
+  });
+  g.fillStyle = DIM; g.font = '11px "JetBrains Mono", monospace';
+  g.fillText('slit', 4, H - 4); g.fillText('300 mm', 30, 40); g.fillText('slit', sx - 6, H - 4); g.fillText('500 mm', xr + 4, 40); g.fillText('PD', sx + 24, H - 4);
+  const [pa, pb] = G0.ref;
+  if (Math.min(pa[1], pb[1]) > YW * 1.2) { g.fillStyle = ORANGE; g.fillText('beam hits the stage body below the top surface', xl + 20, 40); }
+  else if (Math.max(pa[1], pb[1]) < -YW * 1.2) { g.fillStyle = ORANGE; g.fillText('↓ surface below the view', (xl + xr) / 2 - 80, H - 26); }
+  $('sideInfo').textContent = `${(transmitted(G0) / openFrac() * 100).toFixed(1)} % of the slit beam reaches the PD`;
+}
+
+/* ---- scan plot ---- */
+let plotMap = null;
+function drawPlot() {
+  const [g, W, H] = fit($('plot'));
+  const pad = { l: 64, r: 16, t: 50, b: 34 };
+  g.font = '11px "JetBrains Mono", monospace';
+  if (!scan) { g.fillStyle = DIM; g.textAlign = 'center'; g.fillText('No scan yet: bring the stage top onto the COR with the camera first', W / 2, H / 2); g.textAlign = 'left'; plotMap = null; return; }
+  const m = M[scan.k], x0 = Math.min(scan.from, scan.to), x1 = Math.max(scan.from, scan.to);
+  const yMax = Math.max(G * openFrac() + DARK, ...scan.ys) * 1.05;
+  const X = (v) => pad.l + (v - x0) / (x1 - x0) * (W - pad.l - pad.r), Y = (v) => H - pad.b - v / yMax * (H - pad.t - pad.b);
+  plotMap = { x0, x1, pad, W };
+  g.strokeStyle = 'rgba(255,255,255,.1)'; g.fillStyle = DIM; g.lineWidth = 1; g.textAlign = 'right';
+  for (let k = 0; k <= 4; k++) { const v = yMax * k / 4, y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.fillText(v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v.toFixed(0), pad.l - 6, y + 4); }
+  g.textAlign = 'center';
+  for (let k = 0; k <= 4; k++) { const v = x0 + k * (x1 - x0) / 4; g.fillText(v.toFixed(m.dp - 1), X(v), H - 12); }
+  g.textAlign = 'left'; g.fillText('PD (a.u.)', 8, pad.t - 8);
+  g.textAlign = 'right'; g.fillText(`${m.name} (${m.unit})`, W - pad.r, pad.t - 8); g.textAlign = 'left';
+  const hiY = Math.max(...scan.ys), loY = Math.min(...scan.ys);
+  if (scan.ys.length > 1 && scan.k !== 'pitch' && hiY - loY > 0.3 * hiY) {
+    const mid = (hiY + loY) / 2;
+    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(pad.l, Y(mid)); g.lineTo(W - pad.r, Y(mid)); g.stroke(); g.setLineDash([]);
+    g.fillText('50 %', pad.l + 6, Y(mid) - 6);
+  }
+  g.strokeStyle = BLUE; g.lineWidth = 2; g.beginPath();
+  scan.xs.forEach((v, i) => (i ? g.lineTo(X(v), Y(scan.ys[i])) : g.moveTo(X(v), Y(scan.ys[i])))); g.stroke();
+  g.fillStyle = '#dff1ff'; scan.xs.forEach((v, i) => { g.beginPath(); g.arc(X(v), Y(scan.ys[i]), 2.2, 0, 7); g.fill(); });
+  const cur = M[scan.k].pos;
+  if (cur >= x0 && cur <= x1) { g.strokeStyle = GREEN; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(cur), pad.t); g.lineTo(X(cur), H - pad.b); g.stroke(); }
+  if (cursorX !== null) { g.strokeStyle = ORANGE; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(cursorX), pad.t); g.lineTo(X(cursorX), H - pad.b); g.stroke(); g.setLineDash([]); }
+}
+$('plot').addEventListener('click', (e) => {
+  if (!plotMap || busy) return;
+  const r = $('plot').getBoundingClientRect(), p = plotMap;
+  const v = p.x0 + (e.clientX - r.left - p.pad.l) / (p.W - p.pad.l - p.pad.r) * (p.x1 - p.x0);
+  if (v < p.x0 || v > p.x1) return;
+  const m = M[scan.k]; cursorX = +v.toFixed(m.dp); $('toCursor').disabled = false;
+  $('cursor').textContent = `cursor ${m.name} = ${cursorX.toFixed(m.dp)} ${m.unit}`;
+});
+
+/* ================= phase 3: footprint ================= */
+let aMin = 0.2;
+function setupPhase3() { aMin = [0.15, 0.2, 0.25, 0.3][Math.floor(Math.random() * 4)]; $('aMinTxt').textContent = `${aMin.toFixed(2)}°`; $('alpha').value = aMin; $('ok2').innerHTML = ''; }
+const hMax = () => L_S * Math.sin(aMin * DEG);
+function drawFoot() {
+  const [g, W, H] = fit($('foot'));
+  const a = +$('alpha').value || aMin, hh = slitGap, fp = hh / Math.sin(a * DEG);
+  const scale = (W - 80) / Math.max(L_S * 1.6, fp * 1.05), cx = W / 2, cy = H / 2 + 4;
+  g.fillStyle = '#8a97a8'; g.fillRect(cx - L_S / 2 * scale, cy - 28, L_S * scale, 56);
+  const spill = fp > L_S;
+  g.fillStyle = spill ? 'rgba(255,107,122,.55)' : 'rgba(175,209,54,.6)'; g.fillRect(cx - fp / 2 * scale, cy - 12, fp * scale, 24);
+  g.strokeStyle = spill ? '#ff6b7a' : GREEN; g.lineWidth = 1; g.strokeRect(cx - fp / 2 * scale, cy - 12, fp * scale, 24);
+  g.fillStyle = DIM; g.font = '11px "JetBrains Mono", monospace'; g.fillText('beam →', 14, cy + 4);
+  g.textAlign = 'center'; g.fillText(`sample ${L_S / 1000} mm`, cx, cy - 34); g.textAlign = 'left';
+  $('footInfo').textContent = spill ? 'SPILL-OVER: beam longer than sample' : 'footprint fits on the sample';
+  $('aOut').textContent = `${a.toFixed(2)}°`; $('gOut').textContent = `${hh} µm`;
+  $('fpOut').textContent = `${(fp / 1000).toFixed(1)} mm`; $('onOut').textContent = `${Math.min(100, L_S / fp * 100).toFixed(0)} %`;
+}
+$('check2').onclick = () => {
+  const hh = slitGap, hm = hMax(), fpMin = hh / Math.sin(aMin * DEG);
+  $('ok2').innerHTML = fpMin > L_S
+    ? `<div class="warn">Too wide: at α = ${aMin}° the footprint is ${(fpMin / 1000).toFixed(1)} mm, longer than the sample, so the low-angle intensities come out too low. The widest slit that fits is ${hm.toFixed(0)} µm.</div>`
+    : hh < 0.85 * hm ? `<div class="warn">It fits, but you are throwing away flux: ${hh} µm passes ${(hh / hm * 100).toFixed(0)} % of what the widest fitting slit (${hm.toFixed(0)} µm) would.</div>`
+    : `<div class="banner-ok"><b>Well set.</b> ${hh} µm gives a ${(fpMin / 1000).toFixed(1)} mm footprint at α = ${aMin}°, ${(hh / hm * 100).toFixed(0)} % of the maximum. Rule: h ≤ L · sin α_min.</div>`;
+};
+function setSlit(v, from) { slitGap = Math.max(5, Math.min(400, +v || 50)); if (from !== 'bs') $('bs').value = slitGap; if (from !== 'gap') $('gap').value = slitGap; drawFoot(); }
+$('bs').addEventListener('change', () => setSlit($('bs').value, 'bs'));
+$('gap').addEventListener('input', () => setSlit($('gap').value, 'gap'));
+$('alpha').addEventListener('input', drawFoot);
+
+/* ================= game state ================= */
+function newSetup() {
+  if (busy) return;
+  newTruth(); sample = null; phase = 1; nScans = 0; warned = false; scan = null; cursorX = null; ghosts = [];
+  for (const [k, m] of Object.entries(M)) { m.pos = 0; m.target = 0; $('sp-' + k).value = (0).toFixed(m.dp); }
+  ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].forEach((id) => $(id).classList.remove('done'));
+  $('ok1').innerHTML = ''; $('ok2').innerHTML = ''; $('phase3').setAttribute('aria-disabled', 'true'); $('toCursor').disabled = true; $('loadBtn').disabled = true;
+  $('plotTitle').textContent = 'SCAN · set up a scan in the controller and press Start'; $('cursor').textContent = ''; $('status').textContent = 'Idle';
+  $('sAxis').value = 'zb'; setScanDefaults(); setupPhase3(); setSlit(50);
+}
+$('newSetup').onclick = newSetup;
+$('loadBtn').onclick = () => {
+  if (busy || phase !== 2 || sample) return;
+  sample = { t: 300 + Math.random() * 700, ws: rnd(0.15), xs: rnd(1000) };   // thin Si piece: 0.3–1.0 mm thick, small wedge
+  $('c4').classList.add('done'); $('loadBtn').disabled = true; nScans = 0; scan = null; ghosts = [];
+  $('sAxis').value = 'zt'; setScanDefaults();
+  $('ok1').innerHTML = '<div class="hintline" style="font-family:var(--font)">Sample loaded. Its surface now sits above the COR by its thickness. Half-cut it with top_z.</div>';
+};
+function checkAligned() {
+  if (busy || moving() || phase === 3 || (phase === 2 && !sample)) return;
+  const g = geom(), h = beamHeight(g), d = g.d, cor = g.zc;
+  const level = M.pitch.pos - truth.thp - (sample ? sample.ws : 0);
+  const beamOK = Math.abs(h) <= 2 && Math.abs(level) <= 0.005;
+  if (phase === 1 && beamOK && Math.abs(d) <= D_TOL) {
+    phase = 2; ['c1', 'c2', 'c3'].forEach((id) => $(id).classList.add('done')); $('loadBtn').disabled = false;
+    $('ok1').innerHTML = `<div class="banner-ok"><b>Stage aligned in ${nScans} scans.</b> Stage top ${h.toFixed(1)} µm from the beam, level within ${(Math.abs(level) * 1000).toFixed(1)} mdeg, ${Math.abs(d).toFixed(0)} µm from the COR, so the COR is ${Math.abs(cor).toFixed(0)} µm from the beam. Now load the sample.</div>`;
+  } else if (phase === 2 && sample && beamOK && Math.abs(d) <= D_TOL + 5) {
+    phase = 3; ['c5', 'c6'].forEach((id) => $(id).classList.add('done'));
+    $('ok1').innerHTML = `<div class="banner-ok"><b>Sample aligned in ${nScans} scans.</b> Surface ${h.toFixed(1)} µm from the beam, pitch error ${(level * 1000).toFixed(1)} mdeg, ${Math.abs(d).toFixed(0)} µm from the COR. Sample thickness was ${(sample.t / 1000).toFixed(2)} mm. Phase 3 is unlocked.</div>`;
+    $('phase3').setAttribute('aria-disabled', 'false');
+  } else if (beamOK && !warned) {
+    warned = true;
+    const why = phase === 2 ? 'The COR has left the beam, probably because z_bottom was used on the sample. Put z_bottom back and use top_z.' : 'Bring the stage top onto the COR with top_z and the camera, then redo the half-cut.';
+    $('ok1').innerHTML = `<div class="warn">The surface is on the beam and level, but it is ${(d / 1000).toFixed(2)} mm from the COR. In the XRR scan the height at the beam would drift by ${(Math.abs(d) * (1 / Math.cos(5 * DEG) - 1)).toFixed(1)} µm at 5°. ${why}</div>`;
+  } else if (!beamOK) warned = false;
+}
+
+/* ================= main loop ================= */
+let last = performance.now(), pdTimer = 0;
+function loop(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+  for (const [k, m] of Object.entries(M)) {
+    const d = m.target - m.pos, step = m.speed * dt;
+    if (Math.abs(d) <= step) { m.pos = m.target; if (m._done) { const f = m._done; m._done = null; f(); } }
+    else m.pos += Math.sign(d) * step;
+    $('rb-' + k).textContent = m.pos.toFixed(m.dp);
+    $('lamp-' + k).classList.toggle('mv', Math.abs(m.pos - m.target) > 1e-9);
+  }
+  pdTimer += dt; if (pdTimer > 0.1) { pdTimer = 0; $('pd').textContent = `${Math.round(readPD()).toLocaleString()} a.u.`; }
+  drawCam(); drawSide(); drawPlot(); drawFoot(); checkAligned();
+  requestAnimationFrame(loop);
+}
+newSetup();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

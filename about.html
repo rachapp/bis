@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About us · BIS · SLRI</title>
+  <meta name="description" content="About the Beamline Instrumentation Section (BIS), Synchrotron Light Research Institute.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261257">
+  <style>.about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } }
+.mission p { font-size: 16px; color: var(--text); }
+.do-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin: 14px 0 0; padding: 0; list-style: none; }
+@media (max-width: 560px) { .do-list { grid-template-columns: 1fr; } }
+.do-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
+.do-list li::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 2px; background: var(--grad-diag); }
+.org { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.org .node { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 16px; text-align: center; font-size: 14px; min-width: 240px; box-shadow: var(--shadow); }
+.org .node b { display: block; font-size: 14.5px; }
+.org .node.me { border-color: var(--blue); background: var(--accent-soft); }
+.org .line { width: 2px; height: 18px; background: var(--line-strong); }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 105px), 1fr)); gap: 12px; margin-top: 18px; }
+.fact { border-left: 3px solid var(--green); padding: 2px 0 2px 12px; }
+.fact b { display: block; font-size: 24px; }
+.fact span { font-size: 13px; color: var(--muted); }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 14px; }
+.contact-card h3 { font-size: 16px; }
+.contact-card p { margin: 4px 0 0; font-size: 14.5px; }
+#contact { scroll-margin-top: 90px; }</style>
+</head>
+<body data-page="about" data-root="./">
+<main>
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow" data-th="เกี่ยวกับเรา">About</span>
+      <h1 data-th="เกี่ยวกับส่วนงาน">About us</h1>
+      <p class="lead" data-th="ส่วนงานของเราพัฒนาอุปกรณ์ที่นำแสงซินโครตรอนจากเครื่องกำเนิดแสงสยาม (SPS) ไปใช้งานและวัดผล">The Beamline Instrumentation Section develops the instruments that deliver and measure synchrotron light at the Siam Photon Source (SPS).</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="about-grid">
+        <div class="card mission">
+          <h2 class="title-bar" data-th="พันธกิจ">Mission</h2>
+          <p data-th="ออกแบบ สร้าง และดูแลอุปกรณ์ของระบบลำเลียงแสง ตั้งแต่ต้นกำเนิดแสงจนถึงหัววัด เพื่อให้ผู้ใช้ทุกบีมไลน์ของเครื่องกำเนิดแสงสยามได้ลำแสงคุณภาพสูงและข้อมูลที่เชื่อถือได้ พร้อมทั้งเผยแพร่และถ่ายทอดความรู้ด้านเทคโนโลยีระบบลำเลียงแสง">To design, build and maintain the beamline instruments between the light source and the detector, so that every beamline of the Siam Photon Source delivers a high-quality beam and reliable data, and to share beamline technology know-how.</p>
+          <h3 style="margin-top:20px" data-th="งานที่เราทำ">What we do</h3>
+          <ul class="do-list" id="doList"></ul>
+          <div class="facts" id="facts"></div>
+        </div>
+        <div class="card">
+          <h2 class="title-bar" data-th="โครงสร้างองค์กร">Organisation</h2>
+          <div class="org" style="margin-top:16px">
+            <div class="node"><b data-th="สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)">Synchrotron Light Research Institute</b><span class="muted">SLRI</span></div>
+            <div class="line"></div>
+            <div class="node"><b data-th="ฝ่ายระบบลำเลียงแสง">Beamline Division</b></div>
+            <div class="line"></div>
+            <div class="node me"><b data-th="ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง">Beamline Instrumentation Section</b><span class="muted" id="headName"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="contact" style="margin-top:40px">
+        <h2 class="title-bar" data-th="ติดต่อเรา">Contact</h2>
+        <div class="contact-grid">
+          <div class="card contact-card">
+            <h3 data-th="ที่อยู่">Address</h3>
+            <p data-th="ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง ฝ่ายระบบลำเลียงแสง<br>สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)<br>111 ถนนมหาวิทยาลัย ตำบลสุรนารี อำเภอเมือง<br>จังหวัดนครราชสีมา 30000">Beamline Instrumentation Section, Beamline Division<br>Synchrotron Light Research Institute (Public Organization)<br>111 University Avenue, Muang District<br>Nakhon Ratchasima 30000, Thailand</p>
+            <p style="margin-top:10px"><a href="https://www.google.com/maps/search/?api=1&query=Synchrotron+Light+Research+Institute+Nakhon+Ratchasima" target="_blank" rel="noopener" data-th="เปิดแผนที่ →">Open in Google Maps →</a></p>
+          </div>
+          <div class="card contact-card">
+            <h3 data-th="ติดต่อทั่วไป">General enquiries</h3>
+            <p id="generalContact"></p>
+          </div>
+          <div class="card contact-card">
+            <h3 data-th="ขอใช้แสงและบริการอุตสาหกรรม">Beamtime &amp; industry</h3>
+            <p data-th="ส่วนงานนี้ไม่ได้รับคำขอใช้บริการโดยตรง การยื่นขอใช้แสง การสนับสนุนผู้ใช้ และบริการภาคอุตสาหกรรม กรุณาติดต่อผ่านหน่วยงานที่ดูแลของสถาบัน">This section does not take service requests directly. For beamtime proposals, user support and industry services, please contact SLRI's central offices.</p>
+            <p style="margin-top:10px"><a href="https://www.slri.or.th" target="_blank" rel="noopener" data-th="เว็บไซต์ สซ. →">SLRI main website →</a></p>
+          </div>
+          <div class="card contact-card">
+            <h3 data-th="ติดต่อผู้เชี่ยวชาญ">Find an expert</h3>
+            <p data-th="ตาราง Who to contact ในหน้าบุคลากรบอกว่าควรติดต่อใครเรื่องบีมไลน์หรือหัวข้อไหน">The "Who to contact" table on the Team page lists who to ask about each beamline and topic.</p>
+            <p style="margin-top:10px"><a href="team.html#who" data-th="ไปที่หน้าบุคลากร →">Who to contact →</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js?v=20261257"></script>
+<script src="assets/js/site.js?v=20261257"></script>
+<script>
+
+const doItems = [
+  ['Beamline optics: monochromators (DCM, DMM), KB and focusing mirrors', 'ทัศนศาสตร์ของระบบลำเลียงแสง: โมโนโครเมเตอร์ (DCM, DMM) และกระจกโฟกัส KB'],
+  ['Multilayer deposition and mirror coatings', 'การเคลือบฟิล์มหลายชั้นและการเคลือบผิวกระจก'],
+  ['High-precision optical metrology', 'มาตรวิทยาเชิงแสงความแม่นยำสูง'],
+  ['Beamline diagnostics and insertion devices', 'อุปกรณ์วินิจฉัยลำแสงและอุปกรณ์แทรก (insertion device)'],
+  ['Beamline automation, robotics and gas systems', 'ระบบอัตโนมัติ หุ่นยนต์ และระบบแก๊สของบีมไลน์'],
+  ['Interactive simulations and outreach on beamline physics', 'สื่อจำลองแบบโต้ตอบและการเผยแพร่ความรู้ด้านฟิสิกส์ของบีมไลน์'],
+];
+document.getElementById('doList').innerHTML = doItems.map(([en, th]) => `<li>${h(L(en, th))}</li>`).join('');
+const people = BIS.team.filter((p) => !p.placeholder);
+document.getElementById('facts').innerHTML = [
+  [people.length, L('people', 'บุคลากร')], [BIS.projects.length, L('projects', 'โครงการ')],
+  [BIS.labs.length, L('labs', 'ห้องปฏิบัติการ')], [BIS.sims.length, L('simulations', 'สื่อจำลอง')],
+].map(([n, t]) => `<div class="fact"><b>${n}</b><span>${t}</span></div>`).join('');
+const head = BIS.team.find((p) => (p.roles || []).some((r) => r.startsWith('Head')));
+if (head) document.getElementById('headName').textContent = L('Head: ', 'หัวหน้าส่วน: ') + L(head.name, head.nameTh || head.name);
+// general contact and website admin: set by BIS.section.contact (email prefix of a team member)
+const cp = BIS.team.find((p) => p.email && p.email.split('@')[0] === BIS.section.contact) || head;
+document.getElementById('generalContact').innerHTML = (cp ? `<b>${h(L(cp.name, cp.nameTh || cp.name))}</b><br>
+  <span class="muted">${L('General enquiries and website admin', 'ติดต่อทั่วไปและผู้ดูแลเว็บไซต์')}</span><br>
+  ${L('Email', 'อีเมล')}: <a href="mailto:${h(cp.email)}">${h(cp.email)}</a><br>` +
+  (cp.ext ? `${L('Ext.', 'ต่อ')} ${h(cp.ext)}<br>` : '') : '') +
+  `${L('SLRI switchboard', 'โทรศัพท์ สซ.')}: <a href="tel:+6644217040">+66 44 217 040-1</a>`;
+if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publications · BIS · SLRI</title>
+  <meta name="description" content="Publications of the Beamline Instrumentation Section, SLRI.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261257">
+  <style>.pub-year { font-family: var(--mono); color: var(--accent); font-size: 14px; margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.pub { padding: 12px 0; border-bottom: 1px solid var(--line); display: block; }
+.pub .title { font-weight: 600; }
+.pub .meta2 { font-size: 14px; color: var(--muted); }
+.pub .by { font-size: 13px; margin-top: 2px; }
+.src-note { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }</style>
+</head>
+<body data-page="publications" data-root="./">
+<main>
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow" data-th="งานวิจัย">Research</span>
+      <h1 data-th="ผลงานตีพิมพ์">Publications</h1>
+      <p class="lead" data-th="บทความวารสาร บทความการประชุมวิชาการ และรายงาน ของบุคลากรในส่วนงาน">Journal articles, conference papers and reports by section members.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="toolbar">
+        <input class="input grow" id="q" type="search" placeholder="Search title, journal or member…" data-th-placeholder="ค้นหาชื่อเรื่อง วารสาร หรือชื่อบุคลากร…" aria-label="Search">
+        <select class="input" id="who" aria-label="Member"></select>
+      </div>
+      <p class="src-note" id="note"></p>
+      <div id="list"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js?v=20261257"></script>
+<script src="assets/js/site.js?v=20261257"></script>
+<script>
+
+/* Publications are entered by hand in assets/js/data.js (BIS.publications). */
+const all = [...(BIS.publications || [])].map((x) => ({ ...x, members: x.members || [] }))
+  .sort((a, b) => (b.year || 0) - (a.year || 0));
+document.getElementById('note').textContent = all.length ? L(`${all.length} entries`, `${all.length} รายการ`) : '';
+document.getElementById('who').innerHTML = `<option value="">${L('All members', 'บุคลากรทั้งหมด')}</option>` +
+  [...new Set(all.flatMap((x) => x.members))].map((m) => `<option>${h(m)}</option>`).join('');
+function render() {
+  if (!all.length) { document.getElementById('list').innerHTML = `<div class="card"><p>${L('Publications will be listed here soon.', 'รายการผลงานตีพิมพ์จะเพิ่มเร็ว ๆ นี้')}</p></div>`; return; }
+  const q = document.getElementById('q').value.trim().toLowerCase(), who = document.getElementById('who').value;
+  const list = all.filter((x) => (!who || x.members.includes(who)) && (!q || [x.title, x.authors, x.venue, ...x.members].join(' ').toLowerCase().includes(q)));
+  let html = '', last = null;
+  for (const x of list) {
+    if (x.year !== last) { html += `<div class="pub-year">${x.year || L('Undated', 'ไม่ระบุปี')}</div>`; last = x.year; }
+    const vol = [x.volume && `<b>${h(x.volume)}</b>`, x.pages && h(x.pages)].filter(Boolean).join(', ');
+    html += `<div class="pub"><div class="title">${x.doi ? `<a href="https://doi.org/${h(x.doi)}" target="_blank" rel="noopener">${h(x.title)}</a>` : h(x.title)}</div>
+      ${x.authors ? `<div class="meta2">${h(x.authors)}</div>` : ''}
+      <div class="meta2">${[x.venue ? `<i>${h(x.venue)}</i>` + (vol ? ', ' + vol : '') : '', x.type ? h(x.type) : ''].filter(Boolean).join(' · ')}</div>
+      ${x.members.length ? `<div class="by">${x.members.map((m) => `<span class="tag muted">${h(m)}</span>`).join('')}</div>` : ''}</div>`;
+  }
+  document.getElementById('list').innerHTML = html || `<p class="muted">${L('Nothing matches.', 'ไม่พบรายการ')}</p>`;
+}
+document.getElementById('q').addEventListener('input', render);
+document.getElementById('who').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>

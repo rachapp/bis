@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>News & activities · BIS · SLRI</title>
+  <meta name="description" content="News and activities of the Beamline Instrumentation Section, SLRI.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261257">
+  <style>.news-list { display: grid; gap: 16px; }
+.news-item { display: grid; grid-template-columns: 220px 1fr; gap: 18px; }
+@media (max-width: 680px) { .news-item { grid-template-columns: 1fr; } }
+.news-item .thumb { aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); }
+.news-item .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.news-item .thumb svg { width: 36px; height: 36px; opacity: .5; }
+.news-item .date { font-size: 13px; color: var(--muted); }
+.news-item.placeholder { border-style: dashed; opacity: .75; }
+#gallery { scroll-margin-top: 90px; margin-top: 44px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.g-item { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); padding: 0; cursor: zoom-in; font: inherit; color: inherit; text-align: left; }
+.g-item img { width: 100%; height: 100%; object-fit: cover; }
+.g-item .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); }
+.g-item .ph svg { width: 40px; height: 40px; opacity: .5; }
+.g-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.65)); color: #fff; display: flex; flex-direction: column; font-size: 14px; line-height: 1.3; }
+.g-cap small { opacity: .8; font-size: 12px; }
+.lightbox { border: none; padding: 0; background: transparent; max-width: min(1100px, 94vw); width: 100%; overflow: visible; }
+.lightbox::backdrop { background: rgba(0,0,0,.82); }
+.lightbox figure { margin: 0; }
+.lb-img { aspect-ratio: 4 / 3; max-height: 80vh; margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
+.lb-img img { width: 100%; height: 100%; object-fit: contain; }
+.lightbox figcaption { color: #fff; text-align: center; margin-top: 10px; font-size: 14px; }
+.lightbox .icon-btn { position: absolute; background: rgba(0,0,0,.5); color: #fff; border-color: rgba(255,255,255,.3); font-size: 20px; }
+.lb-close { top: -46px; right: 0; } .lb-prev { left: 8px; top: 45%; } .lb-next { right: 8px; top: 45%; }</style>
+</head>
+<body data-page="news" data-root="./">
+<main>
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow" data-th="ข่าวสาร">News</span>
+      <h1 data-th="ข่าวและกิจกรรม">News & activities</h1>
+      <p class="lead" data-th="การติดตั้งอุปกรณ์ การอบรม รางวัล และกิจกรรมอื่น ๆ ของส่วนงาน">Installations, training, awards and other activities of the section.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="toolbar"><div class="chips" id="tags"></div></div>
+      <div class="news-list" id="news"></div>
+      <div id="gallery">
+        <h2 class="title-bar" data-th="ภาพกิจกรรม">Photo gallery</h2>
+        <div class="gallery" id="grid"></div>
+      </div>
+      <dialog class="lightbox" id="lb">
+        <button class="icon-btn lb-close" aria-label="Close">✕</button>
+        <button class="icon-btn lb-prev" aria-label="Previous">‹</button>
+        <figure><div class="lb-img"></div><figcaption></figcaption></figure>
+        <button class="icon-btn lb-next" aria-label="Next">›</button>
+      </dialog>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js?v=20261257"></script>
+<script src="assets/js/site.js?v=20261257"></script>
+<script>
+
+const fmtDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString(LANG === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const news = [...BIS.news].sort((a, b) => b.date.localeCompare(a.date));
+const tags = ['All', ...new Set(news.map((n) => n.tag))];
+let tag = 'All';
+function renderNews() {
+  document.getElementById('tags').innerHTML = tags.map((t) => `<button class="chip${t === tag ? ' on' : ''}" data-t="${h(t)}">${t === 'All' ? L('All', 'ทั้งหมด') : h(t)}</button>`).join('');
+  document.getElementById('news').innerHTML = news.filter((n) => tag === 'All' || n.tag === tag).map((n) => `
+    <article class="card news-item${n.placeholder ? ' placeholder' : ''}" id="n-${h(n.date)}">
+      <div class="thumb">${n.image ? `<img src="${h(n.image)}" alt="" loading="lazy">` : BIS_ICONS.gallery}</div>
+      <div>
+        <div class="date">${fmtDate(n.date)} · <span class="tag muted">${h(n.tag)}</span></div>
+        <h3 style="margin-top:6px">${h(L(n.title, n.titleTh))}</h3>
+        <p style="color:var(--text)">${h(L(n.summary, n.summaryTh))}</p>
+        ${n.link ? `<a class="more" href="${h(n.link)}">${L('Read more →', 'อ่านต่อ →')}</a>` : ''}
+      </div>
+    </article>`).join('') || `<p class="muted">${L('No news yet.', 'ยังไม่มีข่าว')}</p>`;
+}
+document.getElementById('tags').addEventListener('click', (e) => { const t = e.target.dataset.t; if (t) { tag = t; renderNews(); } });
+renderNews();
+// photo gallery with lightbox
+const shown = BIS.gallery.map((g) => ({ ...g, caption: L(g.caption, g.captionTh || g.caption) })); let idx = 0;
+const tile = (g) => g.src ? `<img src="${h(g.src)}" alt="${h(g.caption)}" loading="lazy">` : `<div class="ph">${BIS_ICONS.gallery}</div>`;
+document.getElementById('grid').innerHTML = shown.map((g, i) => `<button class="g-item" data-i="${i}" aria-label="${h(g.caption)}">${tile(g)}<span class="g-cap"><b>${h(g.caption)}</b><small>${h(g.date)} · ${h(g.tag)}</small></span></button>`).join('');
+const lb = document.getElementById('lb');
+function open(i) { idx = (i + shown.length) % shown.length; const g = shown[idx]; lb.querySelector('.lb-img').innerHTML = tile(g); lb.querySelector('figcaption').textContent = `${g.caption} · ${g.date}`; if (!lb.open) lb.showModal(); }
+document.getElementById('grid').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) open(+b.dataset.i); });
+lb.querySelector('.lb-close').onclick = () => lb.close();
+lb.querySelector('.lb-prev').onclick = () => open(idx - 1);
+lb.querySelector('.lb-next').onclick = () => open(idx + 1);
+lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+addEventListener('keydown', (e) => { if (!lb.open) return; if (e.key === 'ArrowLeft') open(idx - 1); if (e.key === 'ArrowRight') open(idx + 1); });
+if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
+
+</script>
+</body>
+</html>

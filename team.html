@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team · BIS · SLRI</title>
+  <meta name="description" content="Members of the Beamline Instrumentation Section, SLRI.">
+  <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261257">
+  <style>
+    /* compact cards: many people per row; click opens the full profile */
+    .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 14px; }
+    @media (max-width: 560px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+    a.person { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 12px 14px; color: var(--text); text-decoration: none; cursor: pointer; transition: border-color .15s, transform .15s; }
+    a.person:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
+    a.person:focus-visible { outline: 3px solid var(--accent-soft); border-color: var(--blue); }
+    .avatar { position: relative; overflow: hidden; }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    a.person .avatar { width: 88px; height: 88px; font-size: 28px; margin-bottom: 10px; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line); }
+    a.person h3 { font-size: 15px; line-height: 1.3; margin: 0 0 2px; }
+    a.person .th { font-size: 12.5px; color: var(--muted); margin: 0 0 4px; }
+    a.person .role { font-size: 12.5px; color: var(--accent); }
+    a.person .role2 { font-size: 12px; color: var(--muted); }
+    a.person .deg { margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.35; }
+    a.person .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+    a.person .tags .tag { margin: 0; font-size: 11.5px; }
+    /* profile dialog */
+    dialog.profile { border: 1px solid var(--line); border-radius: var(--radius); padding: 0; width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    dialog.profile::backdrop { background: rgba(8, 16, 30, .55); }
+    .profile .inner { padding: 24px; position: relative; }
+    .profile .x { position: absolute; top: 12px; right: 12px; }
+    .profile .head { display: flex; gap: 18px; align-items: center; margin-bottom: 14px; padding-right: 36px; }
+    .profile .avatar { width: 112px; height: 112px; font-size: 34px; flex: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line); }
+    .profile h2 { font-size: 21px; margin: 0 0 2px; }
+    .profile .th { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+    .profile .role { color: var(--accent); font-size: 14px; }
+    .profile .role2 { font-size: 13px; color: var(--muted); }
+    @media (max-width: 480px) { .profile .head { flex-direction: column; align-items: flex-start; } }
+    .profile .contact { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: var(--muted); }
+    .profile .contact a { word-break: break-all; }
+    .profile .edu { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .profile .edu svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--accent); }
+    .profile .bio { font-size: 13.5px; color: var(--text); margin: 8px 0 0; line-height: 1.5; }
+    .profile .links { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .profile .links a { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--text); }
+    .profile .links a:hover { border-color: var(--blue); text-decoration: none; }
+    .profile .links svg { width: 14px; height: 14px; }
+    .profile .ask { font-size: 13px; color: var(--muted); }
+    .profile .ask b { color: var(--text); font-weight: 600; }
+    .who { margin-top: 32px; }
+    .team-group + .team-group { margin-top: 36px; }
+    .group-title { font-size: 20px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .group-title span { font-size: 13px; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 99px; padding: 1px 9px; }
+    .group-title span:empty { display: none; }
+    .who h3 { margin-bottom: 4px; }
+    .who .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 28px; margin-top: 12px; }
+    @media (max-width: 720px) { .who .cols { grid-template-columns: 1fr; } }
+    .who .row { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 10px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .who .row span:first-child { font-weight: 600; }
+    .who .row a { margin-right: 10px; }
+  </style>
+</head>
+<body data-page="team" data-root="./">
+<main>
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow" data-th="บุคลากร">People</span>
+      <h1 data-th="บุคลากร">Team</h1>
+      <p class="lead" data-th="นักวิทยาศาสตร์และผู้ช่วยวิจัย ผู้ออกแบบ สร้าง และดูแลอุปกรณ์ระบบลำเลียงแสง">Scientists and research assistants who design, build and keep the beamline instruments running.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="toolbar"><div class="chips" id="groups"></div></div>
+      <div id="team"></div>
+      <div class="card who" id="who" hidden style="scroll-margin-top:90px"></div>
+      <dialog class="profile" id="profile" aria-labelledby="pName"></dialog>
+    </div>
+  </section>
+</main>
+<script src="./assets/js/data.js?v=20261257"></script>
+<script src="./assets/js/site.js?v=20261257"></script>
+<script>
+
+// only show the filter tabs that have people in them
+const groups = [['all',L('Everyone','ทั้งหมด')],['lead',L('Leadership','ผู้บริหาร')],['staff',L('Staff','พนักงาน')],['research',L('Research Assistants','ผู้ช่วยวิจัย')],['student',L('Students & interns','นักศึกษาและนักศึกษาฝึกงาน')]]
+  .filter(([k]) => k === 'all' || BIS.team.some((p) => p.group === k));
+let cur = 'all';
+// beamline tags (BL1.1W, BL2.2, ...) link to that beamline on the Siam Photon Source (SPS) map
+const tagHTML = (f) => /^BL\d/.test(f)
+  ? `<a class="tag" href="sims/siam-photon.html#${encodeURIComponent(f)}" title="Show ${h(f)} on the SPS map">${h(f)}</a>`
+  : `<span class="tag muted">${h(f)}</span>`;
+const ICON = {
+  cap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>',
+  orcid: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#a6ce39"/><path fill="#fff" d="M8.2 7.3a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM7.5 10h1.4v7H7.5zm3.3 0h3c2.6 0 3.8 1.9 3.8 3.5 0 1.9-1.4 3.5-3.8 3.5h-3zm1.4 1.3v4.4h1.5c1.8 0 2.4-1.2 2.4-2.2 0-1.4-.8-2.2-2.3-2.2z"/></svg>',
+  scholar: '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M12 2 1 9l11 7 9-5.7V17h2V9z"/><circle cx="12" cy="17" r="4.5" fill="#356ac3"/></svg>',
+  rg: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#00ccbb"/><text x="12" y="16.5" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial">RG</text></svg>',
+};
+const pid = (p) => (p.email ? p.email.split('@')[0] : p.name.split(' ')[0]).toLowerCase();
+const short = (p) => p.name.split(' ')[0];
+function linksHTML(L) {
+  if (!L) return '';
+  const a = [];
+  if (L.orcid) a.push(`<a href="${h(L.orcid)}" target="_blank" rel="noopener">${ICON.orcid}ORCID</a>`);
+  if (L.scholar) a.push(`<a href="${h(L.scholar)}" target="_blank" rel="noopener">${ICON.scholar}Scholar</a>`);
+  if (L.researchgate) a.push(`<a href="${h(L.researchgate)}" target="_blank" rel="noopener">${ICON.rg}ResearchGate</a>`);
+  return a.length ? `<div class="links">${a.join('')}</div>` : '';
+}
+// "Who to contact": one set of tags per person; BL… tags are beamlines, the rest are topics
+function renderWho() {
+  const by = (pairs) => { const m = new Map(); for (const [k, p] of pairs) { if (!m.has(k)) m.set(k, []); m.get(k).push(p); } return [...m].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true })); };
+  const real = BIS.team.filter((p) => !p.placeholder && !p.noContact);
+  const bls = by(real.flatMap((p) => (p.focus || []).filter((f) => /^BL\d/.test(f)).map((f) => [f, p])));
+  const topics = by(real.flatMap((p) => (p.focus || []).filter((f) => !/^BL\d/.test(f)).map((t) => [t, p])));
+  if (!bls.length && !topics.length) return;
+  const row = ([k, ps], isBL) => `<div class="row"><span>${isBL ? `<a href="sims/siam-photon.html#${encodeURIComponent(k)}">${h(k)}</a>` : h(k)}</span>
+    <span>${ps.map((p) => `<a href="#${pid(p)}">${h(short(p))}</a>`).join('')}</span></div>`;
+  const el = document.getElementById('who'); el.hidden = false;
+  el.innerHTML = `<h3>${L('Who to contact', 'ติดต่อใครเรื่องอะไร')}</h3><p class="muted" style="font-size:14px;margin:0">${L('Find the right person for a beamline or topic. Click a name to see their profile.', 'หาผู้ที่ดูแลบีมไลน์หรือหัวข้อที่ต้องการ กดที่ชื่อเพื่อดูโปรไฟล์')}</p>
+    <div class="cols"><div>${bls.map((r) => row(r, true)).join('')}</div><div>${topics.map((r) => row(r, false)).join('')}</div></div>`;
+}
+const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const avatarHTML = (p) => `<div class="avatar"><span>${h(initials(p.name))}</span>${p.photo ? `<img src="${h(p.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+const rolesOf = (p) => p.roles || (p.role ? [p.role] : []);
+// highest degree as a short label for the compact card (full education stays in the profile)
+const degreeOf = (p) => {
+  const m = (p.education || '').match(/^\s*(PhD|DPhil|DEng|MEng|MSc|MPhil|MA|MBA|BEng|BSc|BA)\b(?:\s+in\s+([^,]+))?/);
+  if (m) return m[2] ? `${m[1]} (${m[2].trim()})` : m[1];
+  return p.title === 'Dr.' ? 'PhD' : '';   // 'Dr.' with no education listed yet → PhD
+};
+// compact card: photo, name, role and up to 3 tags; the whole card opens the profile
+function card(p) {
+  const roles = rolesOf(p), tags = p.focus || [], extra = tags.length - 3;
+  return `<a class="card person" id="${pid(p)}" href="#${pid(p)}" aria-label="${h(p.name)}: ${h(L('view profile', 'ดูโปรไฟล์'))}">
+      ${avatarHTML(p)}
+      <h3>${h(p.name)}</h3>
+      ${p.nameTh ? `<div class="th">${h(p.nameTh)}</div>` : ''}
+      <div class="role">${h(roles[0] || '')}</div>${roles.slice(1).map((r) => `<div class="role2">${h(r)}</div>`).join('')}
+      ${degreeOf(p) ? `<div class="deg">${h(degreeOf(p))}</div>` : ''}
+      ${tags.length ? `<div class="tags">${tags.slice(0, 3).map((f) => `<span class="tag${/^BL\d/.test(f) ? '' : ' muted'}">${h(f)}</span>`).join('')}${extra > 0 ? `<span class="tag muted">+${extra}</span>` : ''}</div>` : ''}
+    </a>`;
+}
+// full profile in a dialog
+const dlg = document.getElementById('profile');
+function openProfile(id) {
+  const p = BIS.team.find((q) => !q.placeholder && pid(q) === id); if (!p) return;
+  const roles = rolesOf(p);
+  dlg.innerHTML = `<div class="inner">
+      <button class="icon-btn x" type="button" aria-label="${h(L('Close', 'ปิด'))}" data-close>✕</button>
+      <div class="head">${avatarHTML(p)}<div>
+        <h2 id="pName">${h(p.name)}</h2>${p.nameTh ? `<div class="th">${h(p.nameTh)}</div>` : ''}
+        <div class="role">${h(roles[0] || '')}</div>${roles.slice(1).map((r) => `<div class="role2">${h(r)}</div>`).join('')}
+      </div></div>
+      ${p.education ? `<div class="edu">${ICON.cap}<span>${h(p.education)}</span></div>` : ''}
+      ${p.bio ? `<p class="bio">${h(p.bio)}</p>` : ''}
+      ${(p.focus || []).length ? `<div style="margin-top:12px">${p.focus.map(tagHTML).join('')}</div>` : ''}
+      ${linksHTML(p.links)}
+      ${p.email || p.ext ? `<div class="contact">
+        ${p.email ? `<a href="mailto:${h(p.email)}">${h(p.email)}</a>` : ''}
+        ${p.ext ? `<span>Ext. ${h(p.ext)}</span>` : ''}
+      </div>` : ''}
+    </div>`;
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('[data-close]').focus();
+}
+function closeProfile() { if (dlg.open) dlg.close(); }
+dlg.addEventListener('close', () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
+dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) closeProfile(); });   // backdrop or ✕
+function fromHash() { const id = decodeURIComponent(location.hash.slice(1)); if (!id || id === 'who') { closeProfile(); if (id === 'who') document.getElementById('who').scrollIntoView(); return; } openProfile(id); }
+addEventListener('hashchange', fromHash);
+function render() {
+  document.getElementById('groups').innerHTML = groups.map(([k, l]) => `<button class="chip${k === cur ? ' on' : ''}" data-k="${k}">${l}</button>`).join('');
+  // "Everyone": one section per group, in the order of the tabs; otherwise just that group
+  const sections = groups.filter(([k]) => k !== 'all' && (cur === 'all' || cur === k));
+  document.getElementById('team').innerHTML = sections.map(([k, label]) => {
+    const people = BIS.team.filter((p) => p.group === k && !p.placeholder);   // empty template slots stay in data.js only
+    return `<section class="team-group">${cur === 'all' ? `<h2 class="group-title">${label}<span>${people.length || ''}</span></h2>` : ''}
+      <div class="people">${people.map((p) => card(p)).join('')}</div></section>`;
+  }).join('');
+}
+document.getElementById('groups').addEventListener('click', (e) => { const k = e.target.dataset.k; if (k) { cur = k; render(); } });
+renderWho();
+render();
+if (location.hash) fromHash();
+
+</script>
+</body>
+</html>

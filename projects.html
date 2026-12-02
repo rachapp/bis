@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects · BIS · SLRI</title>
+  <meta name="description" content="Projects of the Beamline Instrumentation Section, SLRI.">
+  <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261257">
+</head>
+<body data-page="projects" data-root="./">
+<main>
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow" data-th="ผลงานของเรา">Our work</span>
+      <h1 data-th="โครงการ">Projects</h1>
+      <p class="lead" data-th="ระบบที่ส่วนงานออกแบบ สร้าง และดูแลสำหรับระบบลำเลียงแสงของเครื่องกำเนิดแสงสยาม">Systems the section designs, builds and looks after for the beamlines of the Siam Photon Source.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="toolbar">
+        <input class="input grow" id="q" type="search" placeholder="Search projects…" data-th-placeholder="ค้นหาโครงการ…" aria-label="Search projects">
+        <div class="chips" id="labs"></div>
+      </div>
+      <div class="grid" id="list"></div>
+    </div>
+  </section>
+</main>
+<script src="./assets/js/data.js?v=20261257"></script>
+<script src="./assets/js/site.js?v=20261257"></script>
+<script>
+
+const labById = Object.fromEntries(BIS.labs.map((l) => [l.id, l]));
+let lab = 'all';
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  document.getElementById('labs').innerHTML = [['all', L('All','ทั้งหมด')], ...BIS.labs.map((l) => [l.id, l.name])]
+    .map(([k, l]) => `<button class="chip${k === lab ? ' on' : ''}" data-k="${k}">${h(l)}</button>`).join('');
+  const list = BIS.projects.filter((p) => (lab === 'all' || p.lab === lab) &&
+    (!q || [p.title, p.summary, ...(p.tags || [])].join(' ').toLowerCase().includes(q)));
+  document.getElementById('list').innerHTML = list.map((p) => {
+    const l = labById[p.lab];
+    return `<article class="card project" id="${h(p.id)}">
+      <div class="card-thumb">${p.image ? `<img src="${h(p.image)}" alt="">` : (l ? BIS_ICONS[l.icon] : '')}</div>
+      <div>
+        <h3>${h(p.title)}</h3>
+        <div class="meta">${l ? `<a href="labs.html#${l.id}">${h(l.name)}</a>` : ''}</div>
+        <p>${h(p.summary)}</p>
+        <div style="margin-top:10px">${(p.tags || []).map((t) => `<span class="tag muted">${h(t)}</span>`).join('')}</div>
+        ${p.sim ? `<a class="btn sm" style="margin-top:10px" href="${h(p.sim)}">${L('Related simulation →','สื่อจำลองที่เกี่ยวข้อง →')}</a>` : ''}
+      </div></article>`;
+  }).join('') || `<p class="muted">${L('No projects match.','ไม่พบโครงการ')}</p>`;
+}
+document.getElementById('labs').addEventListener('click', (e) => { const k = e.target.dataset.k; if (k) { lab = k; render(); } });
+document.getElementById('q').addEventListener('input', render);
+render();
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+
+</script>
+</body>
+</html>

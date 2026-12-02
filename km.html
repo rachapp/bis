@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge base · BIS · SLRI</title>
+  <meta name="description" content="Manuals, explainers and recordings from the Beamline Instrumentation Section, SLRI.">
+  <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261257">
+</head>
+<body data-page="km" data-root="./">
+<main>
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow" data-th="เรียนรู้">Learn</span>
+      <h1 data-th="คลังความรู้">Knowledge base</h1>
+      <p class="lead" data-th="คู่มือ บทความอธิบาย สไลด์ และวิดีโอ ที่ส่วนงานจัดทำสำหรับบุคลากร ผู้ใช้ และนักศึกษา">Manuals, explainers, slides and recorded talks, written by the section for staff, users and students.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="notice">Draft: the entries below are placeholders. Edit <code>assets/js/data.js</code> to replace them.</div>
+      <div class="toolbar">
+        <input class="input grow" id="q" type="search" placeholder="Search the knowledge base…" data-th-placeholder="ค้นหาในคลังความรู้…" aria-label="Search">
+        <div class="chips" id="topics"></div>
+      </div>
+      <div class="grid c3" id="list"></div>
+    </div>
+  </section>
+</main>
+<script src="./assets/js/data.js?v=20261257"></script>
+<script src="./assets/js/site.js?v=20261257"></script>
+<script>
+
+const kindIcon = { article: 'doc', manual: 'km', video: 'video', slides: 'project' };
+const topics = ['All', ...new Set(BIS.km.map((k) => k.topic))];
+let topic = 'All';
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  document.getElementById('topics').innerHTML = topics.map((t) => `<button class="chip${t === topic ? ' on' : ''}" data-t="${h(t)}">${h(t)}</button>`).join('');
+  const list = BIS.km.filter((k) => (topic === 'All' || k.topic === topic) && (!q || (k.title + ' ' + k.summary).toLowerCase().includes(q)))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('list').innerHTML = list.map((k) => {
+    const tag = k.href ? 'a' : 'div';
+    return `<${tag} class="card km-item"${k.href ? ` href="${h(k.href)}"` : ''}>
+      <div class="icon">${BIS_ICONS[kindIcon[k.kind] || 'doc']}</div>
+      <div><span class="tag">${h(k.topic)}</span><span class="tag muted">${h(k.kind)}</span></div>
+      <h3 style="margin-top:6px">${h(k.title)}</h3>
+      <p>${h(k.summary)}</p>
+      <div class="foot"><span>${h(k.date)}</span><span>${k.href ? 'Open →' : 'Coming soon'}</span></div>
+    </${tag}>`;
+  }).join('') || '<p class="muted">Nothing matches.</p>';
+}
+document.getElementById('topics').addEventListener('click', (e) => { const t = e.target.dataset.t; if (t) { topic = t; render(); } });
+document.getElementById('q').addEventListener('input', render);
+render();
+
+</script>
+</body>
+</html>

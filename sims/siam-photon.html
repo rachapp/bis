@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Siam Photon Source (SPS) · BIS · SLRI</title>
+  <meta name="description" content="The Siam Photon Source (SPS) and its beamlines, animated with the Module 1 physics core.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261257">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+  <style>
+    .ring-stage { position: relative; background: radial-gradient(900px 500px at 50% 50%, rgba(71, 162, 218, 0.18), transparent 65%), var(--navy); border-radius: var(--radius); overflow: hidden; aspect-ratio: 1 / 1; width: 100%; box-shadow: var(--shadow); }
+    .ring-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: default; }
+    .view-toggle { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 12px; }
+    .view-toggle button { font: inherit; font-size: 14px; font-weight: 600; border: none; background: transparent; color: var(--muted); padding: 6px 16px; border-radius: 99px; cursor: pointer; }
+    .view-toggle button.on { background: var(--blue); color: #fff; }
+    .stage-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: rgba(255,255,255,0.7); pointer-events: none; }
+    .bl-list { display: flex; flex-direction: column; gap: 4px; }
+    .bl-group { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
+    .bl-item { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: baseline; text-align: left; font: inherit; font-size: 13.5px; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; color: var(--text); cursor: pointer; }
+    .bl-item:hover, .bl-item.on { border-color: var(--blue); background: var(--accent-soft); }
+    .bl-item b { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+    .bl-info { min-height: 88px; }
+    .bl-info h4 { margin: 0 0 4px; color: var(--accent); }
+    .bl-info p { margin: 0; font-size: 14px; color: var(--muted); }
+  </style>
+  <style>
+    html.embed, html.embed body { background: transparent !important; overflow: hidden; }
+    .embed .util-bar, .embed .site-header, .embed .site-footer, .embed .breadcrumb, .embed main h1, .embed main .lead,
+    .embed .sim-panel, .embed .view-toggle, .embed #resetView, .embed main .card, .embed .stage-hint { display: none !important; }
+    .embed main .section { padding: 0 !important; background: transparent !important; }
+    .embed .ring-stage { position: fixed; inset: 0; aspect-ratio: auto; border-radius: 0; background: transparent; box-shadow: none; }
+  </style>
+  <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
+</head>
+<body data-page="sims" data-root="../">
+<main>
+  <section class="section" style="padding-top:28px">
+    <div class="container">
+      <div class="breadcrumb"><a href="../sims.html">Simulations</a> / Siam Photon Source (SPS)</div>
+      <h1 style="font-size:32px">Siam Photon Source (SPS) and beamlines</h1>
+      <p class="lead" style="margin-bottom:20px">Electron bunches circulate in the 1.2 GeV storage ring of the Siam Photon Source (SPS). Light is emitted wherever they bend, in the dipoles and in the insertion devices, and travels down each beamline. Click a beamline to highlight it.</p>
+      <div class="sim-layout">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="view-toggle" role="tablist" aria-label="View">
+              <button class="on" data-view="2d" role="tab" aria-selected="true">Top view</button>
+              <button data-view="3d" role="tab" aria-selected="false">3D view</button>
+            </div>
+            <button class="btn sm" id="resetView" hidden style="margin-bottom:12px">Reset view</button>
+          </div>
+          <div class="ring-stage" id="stage"><canvas id="ring"></canvas><span class="stage-hint" id="hint3d" hidden>Drag to rotate · scroll to zoom · right-drag to pan · click a beamline to zoom to it</span></div>
+        </div>
+        <aside class="sim-panel">
+          <div class="bl-info" id="info"><h4>Pick a beamline</h4><p>Select one from the list or click it in the drawing.</p></div>
+          <div class="bl-list" id="list"></div>
+          <h3 style="margin-top:18px">Display</h3>
+          <div class="control"><label for="speed">Animation speed <output id="speedOut">1×</output></label><input type="range" id="speed" min="0.25" max="2" step="0.25" value="1"></div>
+          <div class="control"><label><span><input type="checkbox" id="labels" checked> Beamline labels</span></label></div>
+          <script>if (document.documentElement.classList.contains('embed')) document.getElementById('labels').checked = false;</script>
+          <div class="readout" id="read"></div>
+        </aside>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>What is modelled</h3>
+        <p>The SPS storage ring follows its published lattice: circumference 81.3 m, four double-bend achromat (DBA) cells, eight 45° dipoles with bending radius ρ = 2.78 m, and four 7 m long straight sections. For clarity the MPW straight and the one opposite it are drawn 3 m longer than built, so the drawn lap is 87.3 m. Each dipole field is B = Bρ/ρ at 1.2 GeV. One lap is integrated with the Module 1 Boris pusher, and the closure error is shown in the panel. Quadrupoles and sextupoles (red and yellow) are drawn but have no field on the design orbit, so they do not change it. Light is emitted along the orbit tangent: from the dipoles every 3° of bend (light that misses a beamline port stops at a chamber absorber), and from the insertion devices along the straight axis. Beamline directions and lengths are traced from the SLRI beamline map. The fan of the MPW beamlines (±2°) and the 3.2U branch angle are drawn wider than in reality so they can be told apart, BL3.2U and BL7.2W are drawn shorter than their real length. Electron bunches and light pulses are drawn with a Gaussian intensity profile (shown out to ±3σ) using the measured bunch length σz ≈ 49.5 mm (≈ 165 ps), magnified 5× to about 1 m so they show at ring scale; each light pulse is as long as the bunch that emitted it. In the ring view the MPW and U60 are drawn at least 3.2 m long with schematic stripes so their red/blue poles are visible (true lengths 1.21 m and 2.52 m). The MPW and U60 fields are included in the ring integration; their wiggle (0.67 mm and 12.6 µm, matching Kλu/(2πγ)) is far smaller than a pixel here. The simple ½-strength MPW end poles leave its wiggle centred about 1 mm off axis inside the device; the real end-pole design differs.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../assets/js/site.js?v=20261257"></script>
+<script type="module">
+import { beam, borisPush, insideBox, toLocal, dirOf, leftOf, BRHO_COEF } from './module1/src/physics.js';
+
+/* ================= lattice (published Siam Photon parameters) ================= */
+const deg = (d) => d * Math.PI / 180;
+const E = 1.2, RHO = 2.78, THETA = deg(45), LS = 7.0, C_RING = 81.3;
+const L_MAG = 2 * RHO * Math.sin(THETA / 2);                 // rectangular dipole, chord length
+const CS = (C_RING - 4 * LS - 8 * RHO * THETA) / 4;            // DBA cell straight (between the two dipoles of a cell)
+// Display choice: the MPW (top) straight is drawn longer than the real 7 m so the wiggler and its
+// beamline fan stand clear of the next dipole. The opposite (bottom) straight gets the same extra
+// length, otherwise the ring would not close; cells, dipoles and the side straights stay as built.
+const EXTRA = 3.0, LS_MPW = LS + EXTRA;
+const W_MAG = 0.9;
+
+/* Walk the orbit like Module 1's PathBuilder: rectangular dipoles with symmetric edges.
+   Start at the middle of the top long straight, heading +x; θ < 0 turns clockwise on screen,
+   matching the direction of circulation in the SLRI beamline map. */
+const p = beam(E).p;
+let X = 0, Z = 0, Hd = 0;
+const magnets = [], straights = [];
+function straight(len, kind) {
+  const d = dirOf(Hd); straights.push({ x0: X, z0: Z, x1: X + d[0] * len, z1: Z + d[2] * len, h: Hd, len, kind });
+  X += d[0] * len; Z += d[2] * len;
+}
+function bendSym(theta) {
+  const sg = Math.sign(theta), a = Math.abs(theta);
+  const rho = L_MAG / (2 * Math.sin(a / 2)), sag = rho * (1 - Math.cos(a / 2));
+  const axis = Hd + theta / 2, f = dirOf(axis), n = leftOf(axis);
+  const qx = X + f[0] * L_MAG, qz = Z + f[2] * L_MAG;
+  magnets.push({ x: (X + qx) / 2 - sg * n[0] * sag / 2, z: (Z + qz) / 2 - sg * n[2] * sag / 2, angle: axis, length: L_MAG, width: W_MAG, B: sg * BRHO_COEF * p / rho });
+  X = qx; Z = qz; Hd += theta;
+}
+straight(LS_MPW / 2, 'long');
+for (let cell = 0; cell < 4; cell++) {
+  bendSym(-THETA); straight(CS, 'cell'); bendSym(-THETA);
+  straight(cell === 3 ? LS_MPW / 2 : cell === 1 ? LS_MPW : LS, 'long');   // cell 1 ends at the bottom straight
+}
+const C_DRAWN = C_RING + 2 * EXTRA;
+const cx = magnets.reduce((a, m) => a + m.x, 0) / 8, cz = magnets.reduce((a, m) => a + m.z, 0) / 8;
+for (const m of magnets) { m.x -= cx; m.z -= cz; }
+for (const s of straights) { s.x0 -= cx; s.x1 -= cx; s.z0 -= cz; s.z1 -= cz; }
+const start = { x: -cx, z: -cz, heading: 0 };            // centre of the MPW (top) straight
+
+/* ================= insertion-device magnets (published parameters) =================
+   MPW: hybrid multipole wiggler, 2.2 T peak (operating gap 23.5 mm), period 220 mm, 9 full poles
+        + 2 end poles.  U60: pure permanent-magnet planar undulator, 0.55 T peak, period 60 mm,
+        80 main poles.  Each pole (length λu/2) is cut into 8 hard-edge slices (Module 1 boxes) whose
+        fields are the slice averages of B0·sin(2πs/λu), so the field follows the sinusoid.
+   End poles are chosen so the device has zero net deflection and offset: ½-strength ends for the
+   MPW, ¼ and ¾ ends for the U60 (the standard terminations; the real end-pole designs differ). */
+const ID_SPEC = {
+  MPW: { B0: 2.2, lam: 0.220, pattern: [-0.5, ...Array.from({ length: 9 }, (_, i) => (i % 2 ? -1 : 1)), -0.5] },
+  U60: { B0: 0.55, lam: 0.060, pattern: [0.25, -0.75, ...Array.from({ length: 80 }, (_, i) => (i % 2 ? -1 : 1)), 0.75, -0.25] },
+};
+function idPoles(spec, c, h) {           // c: centre {x,z}; h: Module 1 heading of the straight. For drawing.
+  const d = dirOf(h), pl = spec.lam / 2, n = spec.pattern.length;
+  return spec.pattern.map((f, k) => {
+    const off = (k - (n - 1) / 2) * pl;
+    return { x: c.x + d[0] * off, z: c.z + d[2] * off, angle: h, length: pl, width: 0.5, f, sign: Math.sign(f) };
+  });
+}
+const NSLICE = 8;
+function idField(spec, c, h) {           // physics: each pole cut into slices following B0·sin
+  const d = dirOf(h), pl = spec.lam / 2, out = [];
+  for (const pole of idPoles(spec, c, h)) {
+    for (let j = 0; j < NSLICE; j++) {
+      const u0 = j / NSLICE, u1 = (j + 1) / NSLICE;
+      const avg = (Math.cos(Math.PI * u0) - Math.cos(Math.PI * u1)) / (Math.PI * (u1 - u0));   // mean of sin(πu) over the slice
+      const off = (u0 + u1) / 2 * pl - pl / 2;
+      out.push({ x: pole.x + d[0] * off, z: pole.z + d[2] * off, angle: h, length: pl / NSLICE, width: 0.5, B: pole.f * spec.B0 * avg });
+    }
+  }
+  return out;
+}
+const rightMid = (() => { const r = straights.find((q) => Math.abs(q.h - deg(-90)) < 1e-6); return { x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 }; })();
+const mpwPoles = idPoles(ID_SPEC.MPW, start, 0);
+const u60Poles = idPoles(ID_SPEC.U60, rightMid, deg(-90));
+const idMagnets = [...idField(ID_SPEC.MPW, start, 0), ...idField(ID_SPEC.U60, rightMid, deg(-90))];
+// the lap starts 1 m upstream of the MPW, outside its field, so the closure check sees the design axis
+const simStart = { x: start.x - 1.0, z: start.z, heading: 0 };
+
+/* ================= one lap with the Module 1 physics core ================= */
+// Same Boris pusher and hard-edge boxes as Module 1's Simulation, but the field lookup is fast:
+// the 8 dipoles are tested directly, and inside an ID the slice is found from the position along
+// its axis instead of testing all ~770 slices every step (that made the page take ~1 minute).
+const DS = 0.0005, SAMPLE = 40, SEG = DS * SAMPLE;   // 0.5 mm steps: smaller hard-edge entry/exit error than Module 1's 2 mm
+const bm = beam(E), DT = DS / bm.speed;
+function idGroup(spec, c, h) {
+  const slices = idField(spec, c, h), L = slices.length * slices[0].length;
+  return { x: c.x, z: c.z, angle: h, length: L, width: 0.5, sliceLen: slices[0].length, Bs: slices.map((q) => q.B) };
+}
+const idGroups = [idGroup(ID_SPEC.MPW, start, 0), idGroup(ID_SPEC.U60, rightMid, deg(-90))];
+function fieldFast(px, pz) {                     // returns [B_dipole, B_id] (vertical field, T)
+  let bd = 0, bi = 0;
+  for (let i = 0; i < magnets.length; i++) if (insideBox(magnets[i], px, pz)) bd += magnets[i].B;
+  for (const g of idGroups) {
+    const [u, w] = toLocal(g, px, pz);
+    if (Math.abs(u) <= g.length / 2 && Math.abs(w) <= g.width / 2) bi += g.Bs[Math.min(g.Bs.length - 1, Math.floor((u + g.length / 2) / g.sliceLen))];
+  }
+  return [bd, bi];
+}
+const X3 = [simStart.x, 0, simStart.z], V3 = [bm.speed, 0, 0], B3 = [0, 0, 0];
+const path = []; let bend = 0, n = 0, sPath = 0, prevAlong = -1, closure = null;
+const rec = () => { const v = Math.hypot(V3[0], V3[2]); path.push({ x: X3[0], z: X3[2], tx: V3[0] / v, tz: V3[2] / v, bend }); };
+rec();
+while (sPath < C_DRAWN + 5) {
+  const [bd, bi] = fieldFast(X3[0], X3[2]);
+  B3[1] = bd + bi;
+  borisPush(X3, V3, B3, bm.k, DT);
+  sPath += DS; n++;
+  bend += DS * Math.abs(bd) / bm.brho;            // dipoles only: ID poles wiggle but give no net bend
+  const along = X3[0] - simStart.x, lateral = X3[2] - simStart.z;
+  if (prevAlong < 0 && along >= 0 && sPath > 5 && Math.abs(lateral) < 1) {   // back at the start plane: one lap
+    closure = { lateral: Math.abs(lateral), angle: Math.abs(Math.atan2(-V3[2], V3[0])) };
+    break;
+  }
+  prevAlong = along;
+  if (n % SAMPLE === 0) rec();
+}
+const N = path.length;
+const lap = sPath;
+window.__ringCheck = { lap, totalBendDeg: bend * 180 / Math.PI, closure, B: magnets[0].B, CS };
+
+/* ================= insertion devices and beamlines ================= */
+// Lengths and directions are traced from the SLRI beamline map (pixels), scaled so the
+// distance between the left and right long straights matches the computed lattice.
+const leftS = straights.find((s) => Math.abs(s.h - deg(-270)) < 1e-6 || Math.abs(s.h - deg(90)) < 1e-6);
+const rightS = straights.find((s) => Math.abs(s.h - deg(-90)) < 1e-6);
+const MAP_SEP_PX = 345;                                           // SWLS line x=720 to U60 line x=1065 on the map
+const M_PER_PX = (Math.abs(rightS.x0 - leftS.x0) - EXTRA) / MAP_SEP_PX;   // scale from the real (7 m) layout
+const px = (v) => v * M_PER_PX;
+const mid = (s) => ({ x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2 });
+const dirH = (h) => ({ tx: Math.cos(h), tz: -Math.sin(h) });          // visual heading (deg, CCW on screen) to x-z direction
+
+const IDS = {
+  MPW: { name: 'MPW', full: 'Multipole wiggler, 2.2 T, 220 mm period', at: { x: start.x, z: start.z }, len: mpwPoles.length * ID_SPEC.MPW.lam / 2, poles: mpwPoles, h: 0 },
+  U60: { name: 'U60', full: 'Undulator, 0.55 T, 60 mm period', at: rightMid, len: u60Poles.length * ID_SPEC.U60.lam / 2, poles: u60Poles, h: -90 },
+  SWLS: { name: 'SWLS', full: 'Superconducting wavelength shifter', at: mid(leftS), len: px(18), color: '#f39a2b', h: 90 },
+};
+
+// bend angle (deg, cumulative from the start of the lap) of each bending-magnet source point
+const BL = [
+  { id: '1.1W', tech: 'Multiple X-ray Techniques', src: 'MPW', h: 2, len: px(380), lab: [-18, -12] },
+  { id: '1.2W', tech: 'X-ray Tomography', src: 'MPW', h: 0, len: px(330), lab: [-18, -12] },
+  { id: '1.3W', tech: 'Small/Wide Angle X-ray Scattering', src: 'MPW', h: -2, len: px(280), lab: [-18, 20] },
+  { id: '2.2', tech: 'TR-XAS', src: 'BM', bend: 51, len: px(85) },
+  { id: '3.2Ua', tech: 'PES', src: 'U60', h: -90, len: px(265), branch: { h: -74, len: px(120) } },   // shortened for display
+  { id: '3.2Ub', tech: 'PEEM', src: 'U60', h: -90, len: px(320) },                                    // shortened for display
+  { id: '4.1', tech: 'IR Spectroscopy and Imaging', src: 'BM', bend: 138, len: px(125) },
+  { id: '5.2', tech: 'XAS', src: 'BM', bend: 185, len: px(145) },
+  { id: '6a', tech: 'DXL', src: 'BM', bend: 233, len: px(225) },
+  { id: '6b', tech: 'micro-XRF', src: 'BM', bend: 243, len: px(100) },
+  { id: '7.2W', tech: 'MX', src: 'SWLS', h: 90, len: px(310) },                                       // shortened for display
+  { id: '8', tech: 'XAS', src: 'BM', bend: 319, len: px(115) },
+];
+const emit = new Map();                       // path index -> list of photon templates
+const addEmit = (i, ph) => { const k = ((i % N) + N) % N; if (!emit.has(k)) emit.set(k, []); emit.get(k).push(ph); };
+for (const b of BL) {
+  if (b.src === 'BM') {
+    const i = path.findIndex((q) => q.bend * 180 / Math.PI >= b.bend);
+    const q = path[i]; b.x = q.x; b.z = q.z; b.tx = q.tx; b.tz = q.tz; b.srcName = `Dipole, ${(b.bend % 45).toFixed(0)}° into the bend`;
+    addEmit(i, { bl: b, life: b.len });
+  } else {
+    const id = IDS[b.src], d = dirH(deg(b.h));
+    b.x = id.at.x; b.z = id.at.z; b.tx = d.tx; b.tz = d.tz; b.srcName = `${id.name}: ${id.full}`;
+    if (b.branch) { const d2 = dirH(deg(b.branch.h)); b.bx = b.x + b.tx * b.len; b.bz = b.z + b.tz * b.len; b.btx = d2.tx; b.btz = d2.tz; }
+  }
+}
+// dipole fan: one photon per 3° of bend, stopped by an absorber 1 m on unless it is a beamline photon
+for (let i = 1, k = 1; i < N; i++) while (path[i].bend >= k * deg(3) - 1e-9) { if (!emit.has(i)) addEmit(i, { life: 1.0 }); k++; }
+// insertion devices: light along the straight axis, shared between that device's beamlines
+const idIndex = (at) => { let best = 0, bd = 1e9; path.forEach((q, i) => { const d = Math.hypot(q.x - at.x, q.z - at.z); if (d < bd) { bd = d; best = i; } }); return best; };
+for (const key of Object.keys(IDS)) {
+  const id = IDS[key], c0 = idIndex(id.at), half = Math.round(id.len / 2 / SEG);
+  const lines = BL.filter((b) => b.src === key);
+  let r = 0;
+  for (let i = c0 - half; i <= c0 + half; i += key === 'SWLS' ? 2 : 3) {
+    const b = lines[r++ % lines.length], off = (i - c0) * SEG;
+    addEmit(i, { bl: b, fromId: true, off });
+  }
+  id.c0 = c0;
+}
+
+/* ================= drawing ================= */
+const canvas = document.getElementById('ring'), ctx = canvas.getContext('2d');
+const allPts = [...path.map((q) => [q.x, q.z])];
+for (const b of BL) { allPts.push([b.x + b.tx * b.len, b.z + b.tz * b.len]); if (b.branch) allPts.push([b.bx + b.btx * b.branch.len, b.bz + b.btz * b.branch.len]); }
+const bx0 = Math.min(...allPts.map((q) => q[0])), bx1 = Math.max(...allPts.map((q) => q[0]));
+const bz0 = Math.min(...allPts.map((q) => q[1])), bz1 = Math.max(...allPts.map((q) => q[1]));
+let W, Hh, scale, ox, oy, FS = 12;
+let DPR = 1;
+function size() {
+  const dpr = Math.min(devicePixelRatio || 1, 2); DPR = dpr;
+  W = canvas.clientWidth; Hh = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = Hh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pad = labelsOn() ? (W < 500 ? 34 : 70) : 16;
+  FS = W < 500 ? 9.5 : 12;
+  scale = Math.min((W - 2 * pad) / (bx1 - bx0), (Hh - 2 * pad) / (bz1 - bz0));
+  ox = W / 2 - (bx0 + bx1) / 2 * scale; oy = Hh / 2 - (bz0 + bz1) / 2 * scale;
+}
+const SX = (x) => ox + x * scale, SY = (z) => oy + z * scale;
+const labelsOn = () => document.getElementById('labels').checked;
+new ResizeObserver(size).observe(canvas);
+
+const BLUE = '#47a2da', GREEN = '#afd136';
+function rect(x, z, angle, len, wid, fill, fA, sA) {
+  ctx.save(); ctx.translate(SX(x), SY(z)); ctx.rotate(-angle);
+  ctx.globalAlpha = fA; ctx.fillStyle = fill; ctx.fillRect(-len / 2 * scale, -wid / 2 * scale, len * scale, wid * scale);
+  if (sA) { ctx.globalAlpha = sA; ctx.strokeStyle = fill; ctx.lineWidth = 1; ctx.strokeRect(-len / 2 * scale, -wid / 2 * scale, len * scale, wid * scale); }
+  ctx.restore();
+}
+const blEnd = (b) => b.branch ? [b.bx + b.btx * b.branch.len, b.bz + b.btz * b.branch.len, b.btx, b.btz] : [b.x + b.tx * b.len, b.z + b.tz * b.len, b.tx, b.tz];
+
+let selected = null, hover = null;
+const photons = [];
+const BUNCHES = 8;
+/* Bunch length: σz ≈ 49.5 mm (≈ 165 ps; Siam Photon, 118 MHz RF, IPAC2014). A second-generation
+   ring has long bunches, and the light pulse is as long as the bunch that emits it. Both are
+   drawn as ±2σz streaks, magnified 5× so they show at ring scale (≈ 1 m drawn). */
+const SIGMA_Z = 0.0495, BUNCH_EXAG = 5, PULSE_LEN = 4 * SIGMA_Z * BUNCH_EXAG;
+/* Gaussian intensity sprite: I(r) = exp(-r²/2σ²) with the sprite edge at 3σ (smoothly cut to 0).
+   Stretched along the direction of travel it gives a Gaussian bunch / pulse, not a solid rod. */
+function gaussCanvas(r, g, b) {
+  const n = 128, c = document.createElement('canvas'); c.width = c.height = n;
+  const x = c.getContext('2d'), img = x.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n * 2 - 1, v = (j + 0.5) / n * 2 - 1, rr = Math.hypot(u, v);
+    const a = rr >= 1 ? 0 : Math.exp(-((3 * rr) ** 2) / 2) * (1 - rr ** 6);
+    const k = (j * n + i) * 4; img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = Math.round(255 * a);
+  }
+  x.putImageData(img, 0, 0); return c;
+}
+const SPR_LIGHT = gaussCanvas(216, 255, 90), SPR_SEL = gaussCanvas(255, 255, 255), SPR_E = gaussCanvas(230, 244, 255);
+const SPRITE_LEN = 1.5 * PULSE_LEN;                 // ±3σ (magnified), the full extent of the sprite
+const bunches = Array.from({ length: BUNCHES }, (_, i) => Math.floor(i * N / BUNCHES));
+let carry = 0;
+
+let draw = function (dt) {
+  const show = view === '2d';
+  const focus = hover || selected;
+  if (show) {
+  ctx.clearRect(0, 0, W, Hh);
+  // beamlines
+  for (const b of BL) {
+    const on = !focus || focus === b, [ex, ez, etx, etz] = blEnd(b);
+    ctx.globalAlpha = on ? 0.55 : 0.12; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = focus === b ? 2.6 : 1.5;
+    ctx.beginPath(); ctx.moveTo(SX(b.x), SY(b.z));
+    if (b.branch) ctx.lineTo(SX(b.bx), SY(b.bz));
+    ctx.lineTo(SX(ex), SY(ez)); ctx.stroke();
+    rect(ex - etx * px(14), ez - etz * px(14), Math.atan2(-etz, etx), px(28), px(18), '#ffffff', on ? 0.12 : 0.04, on ? 0.6 : 0.15);
+    if (labelsOn()) {
+      ctx.globalAlpha = on ? 0.95 : 0.3; ctx.fillStyle = focus === b ? GREEN : '#dbe7f5';
+      ctx.font = `${focus === b ? 600 : 500} ${FS}px Inter, sans-serif`;
+      let lx = SX(ex + etx * px(22)), ly = SY(ez + etz * px(22));
+      ctx.textAlign = etx > 0.3 ? 'left' : etx < -0.3 ? 'right' : 'center';
+      if (b.lab) { lx = SX(ex) + b.lab[0]; ly = SY(ez) + b.lab[1]; ctx.textAlign = 'center'; }   // close fans: label above/below the hutch
+      ctx.fillText(`BL${b.id}`, lx, ly + 4);
+    }
+  }
+  ctx.textAlign = 'left';
+  // quadrupoles (red) and sextupoles (yellow): zero field on the design orbit
+  for (const s of straights) {
+    const L = Math.hypot(s.x1 - s.x0, s.z1 - s.z0), tx = (s.x1 - s.x0) / L, tz = (s.z1 - s.z0) / L;
+    const at = s.kind === 'cell' ? [0.2, 0.5, 0.8].map((f) => f * L) : [];
+    if (s.kind === 'long') { if (s.len > LS * 0.9) at.push(0.6, 1.4, L - 1.4, L - 0.6); else if (Math.hypot(s.x0 - start.x, s.z0 - start.z) < 0.01) at.push(L - 1.4, L - 0.6); else at.push(0.6, 1.4); }
+    for (const a of at) rect(s.x0 + tx * a, s.z0 + tz * a, s.h, 0.35, 0.55, '#e0453a', 0.75, 0);
+    if (s.kind === 'cell') for (const f of [0.35, 0.65]) rect(s.x0 + tx * f * L, s.z0 + tz * f * L, s.h, 0.22, 0.45, '#f3c623', 0.75, 0);
+  }
+  // dipoles
+  for (const m of magnets) rect(m.x, m.z, m.angle, m.length, m.width, BLUE, 0.35, 0.8);
+  // insertion devices
+  for (const id of Object.values(IDS)) {
+    const q = path[id.c0];
+    if (id.poles) {
+      // Top view: red / blue alternating poles of the upper array, spanning the true device
+      // length. At ring scale a real pole is ~1 px, so the stripes are drawn at least 3 px wide:
+      // their count is schematic here; the 3D view shows the true pole layout.
+      const h = Math.atan2(-q.tz, q.tx), d = dirOf(h);
+      const Ld = Math.max(id.len, 3.2);                      // drawn length: at least 3.2 m so the poles are visible
+      const nStripe = Math.max(2, Math.min(id.poles.length, Math.floor(Ld * scale / 3.5)));
+      const sl = Ld / nStripe;
+      for (let k = 0; k < nStripe; k++) {
+        const off = -Ld / 2 + (k + 0.5) * sl, x = q.x + d[0] * off, z = q.z + d[2] * off;
+        // seen from the top: only the upper magnet array, poles alternating along the beam
+        rect(x, z, h, sl * 0.88, 0.9, k % 2 === 0 ? '#e0453a' : '#3f7fe0', 1, 0);
+      }
+    } else rect(q.x, q.z, Math.atan2(-q.tz, q.tx), id.len, 0.55, id.color, 0.85, 0);
+    if (labelsOn()) {
+      ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff'; ctx.font = `600 ${FS}px Inter, sans-serif`;
+      const nx = -q.tz, nz = q.tx, sgn = id.name === 'SWLS' ? -1 : 1;   // label on the inner side of the ring
+      const lx = q.x + (id.name === 'MPW' ? 0 : -nx * sgn * 1.6), lz = q.z + (id.name === 'MPW' ? 1.4 : -nz * sgn * 1.6);
+      ctx.textAlign = 'center'; ctx.fillText(id.name, SX(lx), SY(lz) + 4); ctx.textAlign = 'left';
+    }
+  }
+  // orbit
+  ctx.globalAlpha = 0.5; ctx.strokeStyle = BLUE; ctx.lineWidth = 1.2; ctx.beginPath();
+  path.forEach((q, i) => (i ? ctx.lineTo(SX(q.x), SY(q.z)) : ctx.moveTo(SX(q.x), SY(q.z)))); ctx.closePath(); ctx.stroke();
+
+  }   // end of static 2D drawing
+  // advance: samples this frame (bunches and photons move the same distance: v ≈ c)
+  const speed = +document.getElementById('speed').value;
+  carry += dt * 60 * 10 * speed; const steps = Math.floor(carry); carry -= steps;
+  const dv = steps * SEG;
+  ctx.lineWidth = 1.6;
+  if (show) ctx.globalCompositeOperation = 'lighter';     // light adds up where pulses overlap
+  for (let i = photons.length - 1; i >= 0; i--) {
+    const ph = photons[i];
+    let move = dv;
+    if (ph.turnIn !== undefined && ph.turnIn <= move) { ph.x += ph.tx * ph.turnIn; ph.z += ph.tz * ph.turnIn; move -= ph.turnIn; ph.tx = ph.ntx; ph.tz = ph.ntz; ph.turnIn = undefined; }
+    else if (ph.turnIn !== undefined) ph.turnIn -= move;
+    ph.x += ph.tx * move; ph.z += ph.tz * move; ph.life -= dv;
+    if (ph.life <= 0) { photons[i] = photons[photons.length - 1]; photons.pop(); continue; }   // O(1) removal
+    if (!show) continue;
+    const on = !focus || focus === ph.bl;
+    const a = (ph.life < 0.6 ? ph.life / 0.6 : 1) * (ph.bl ? (on ? 1 : 0.25) : 0.7);
+    // Gaussian pulse centred on the photon position, oriented along its direction
+    const Lp = Math.max(14, SPRITE_LEN * scale), Wp = Math.max(7, 0.35 * scale);
+    ctx.globalAlpha = a;
+    ctx.setTransform(DPR * ph.tx, DPR * ph.tz, -DPR * ph.tz, DPR * ph.tx, DPR * SX(ph.x), DPR * SY(ph.z));
+    ctx.drawImage(ph.bl && focus === ph.bl ? SPR_SEL : SPR_LIGHT, -Lp / 2, -Wp / 2, Lp, Wp);
+  }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.globalAlpha = 1; ctx.fillStyle = '#e6f4ff';
+  for (let b = 0; b < BUNCHES; b++) {
+    for (let k = 1; k <= steps; k++) {
+      const i = (bunches[b] + k) % N, list = emit.get(i);
+      if (!list) continue;
+      const q = path[i];
+      for (const t of list) {
+        if (!t.bl) { photons.push({ x: q.x, z: q.z, tx: q.tx, tz: q.tz, life: t.life }); continue; }
+        const bl = t.bl;
+        if (t.fromId) {
+          // emitted at offset `off` from the ID centre, heading down this beamline
+          const ph = { x: q.x, z: q.z, tx: bl.tx, tz: bl.tz, bl, life: bl.len - t.off + (bl.branch ? bl.branch.len : 0) };
+          if (bl.branch) { ph.turnIn = bl.len - t.off; ph.ntx = bl.btx; ph.ntz = bl.btz; }
+          photons.push(ph);
+        } else photons.push({ x: q.x, z: q.z, tx: q.tx, tz: q.tz, bl, life: t.life });
+      }
+    }
+    bunches[b] = (bunches[b] + steps) % N;
+    if (!show) continue;
+    // the bunch: a Gaussian along the orbit tangent
+    const q = path[bunches[b]], Lb = Math.max(16, SPRITE_LEN * scale), Wb = Math.max(9, 0.5 * scale);
+    ctx.globalAlpha = 1;
+    ctx.setTransform(DPR * q.tx, DPR * q.tz, -DPR * q.tz, DPR * q.tx, DPR * SX(q.x), DPR * SY(q.z));
+    ctx.drawImage(SPR_E, -Lb / 2, -Wb / 2, Lb, Wb);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ================= UI ================= */
+const info = document.getElementById('info'), list = document.getElementById('list');
+const groups = [['Insertion-device beamlines', BL.filter((b) => b.src !== 'BM')], ['Bending-magnet beamlines', BL.filter((b) => b.src === 'BM')]];
+list.innerHTML = groups.map(([g, items]) => `<div class="bl-group">${g}</div>` + items.map((b) => `<button class="bl-item" data-id="${b.id}"><b>BL${b.id}</b><span>${b.tech}</span></button>`).join('')).join('');
+function select(b) {
+  selected = selected === b ? null : b;
+  if (T && view === '3d') { if (selected) T.fitBeamline(selected); else T.resetView(); }
+  list.querySelectorAll('.bl-item').forEach((el) => el.classList.toggle('on', selected && el.dataset.id === selected.id));
+  info.innerHTML = selected
+    ? `<h4>BL${selected.id}: ${selected.tech}</h4><p>Source: ${selected.srcName}.${selected.branch ? ' Shares the U60 light with BL3.2Ub through a branching mirror.' : ''}${selected.src === 'MPW' ? ' The three MPW beamlines share the wiggler’s horizontal fan.' : ''}</p>`
+    : '<h4>Pick a beamline</h4><p>Select one from the list or click it in the drawing.</p>';
+}
+list.addEventListener('click', (e) => { const el = e.target.closest('[data-id]'); if (el) select(BL.find((b) => b.id === el.dataset.id)); });
+function pick(e) {
+  const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let best = null, bd = 10;
+  for (const b of BL) {
+    const segs = [[b.x, b.z, ...(b.branch ? [b.bx, b.bz] : blEnd(b).slice(0, 2))]];
+    if (b.branch) segs.push([b.bx, b.bz, ...blEnd(b).slice(0, 2)]);
+    for (const [x0, z0, x1, z1] of segs) {
+      const ax = SX(x0), ay = SY(z0), bx = SX(x1), by = SY(z1), l2 = (bx - ax) ** 2 + (by - ay) ** 2;
+      const t = Math.max(0, Math.min(1, ((mx - ax) * (bx - ax) + (my - ay) * (by - ay)) / l2));
+      const d = Math.hypot(mx - ax - t * (bx - ax), my - ay - t * (by - ay));
+      if (d < bd && t > 0.15) { bd = d; best = b; }
+    }
+  }
+  return best;
+}
+canvas.addEventListener('pointermove', (e) => { hover = pick(e); canvas.style.cursor = hover ? 'pointer' : 'default'; });
+canvas.addEventListener('pointerleave', () => { hover = null; });
+canvas.addEventListener('click', (e) => { const b = pick(e); if (b) select(b); });
+document.getElementById('speed').addEventListener('input', (e) => { document.getElementById('speedOut').textContent = e.target.value + '×'; });
+document.getElementById('labels').addEventListener('change', size);
+
+document.getElementById('read').innerHTML = `
+  <span>Beam energy</span><span>${E} GeV</span>
+  <span>Bending radius ρ</span><span>${RHO} m</span>
+  <span>Dipole field B = Bρ/ρ</span><span>${Math.abs(magnets[0].B).toFixed(3)} T</span>
+  <span>Lap length (integrated)</span><span>${lap.toFixed(2)} m</span>
+  <span>Expected (drawn layout)</span><span>${C_DRAWN.toFixed(1)} m</span>
+  <span>Orbit closure</span><span>${closure ? (closure.lateral * 1000).toFixed(1) + ' mm' : 'n/a'}</span>`;
+
+/* ================= 3D isometric view (three.js), same physics state ================= */
+// The top-view simulation above keeps running; this view reads the same orbit, bunches and photons.
+// Module 1's x–z plane maps directly to three.js x–z, with y up. The beam sits 1.2 m above the floor.
+const BEAM_Y = 1.2;
+let view = '2d', T = null;               // T: three.js state, built on first use
+async function build3D() {
+  const THREE = await import('three');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  const stage = document.getElementById('stage');
+  const EMBED = document.documentElement.classList.contains('embed');   // home-page hero
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: EMBED });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = EMBED ? null : new THREE.Color(0x0f2340);       // transparent on the home page
+  scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x0b1628, 1.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(20, 40, 15); scene.add(sun);
+
+  // bounds and camera: orthographic, isometric direction (1,1,1)
+  const cx3 = (bx0 + bx1) / 2, cz3 = (bz0 + bz1) / 2, span = Math.max(bx1 - bx0, bz1 - bz0);
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 500);
+  cam.position.set(cx3 + 60, 60, cz3 + 60); cam.up.set(0, 1, 0);
+  const controls = new OrbitControls(cam, renderer.domElement);
+  controls.target.set(cx3, 0, cz3); controls.enableDamping = true;
+  controls.minZoom = 0.6; controls.maxZoom = 60; controls.maxPolarAngle = Math.PI / 2 - 0.05;
+  controls.zoomToCursor = true; cam.zoom = 1.2; cam.updateProjectionMatrix();   // embed: set in resize()
+  if (EMBED) { controls.autoRotate = true; controls.autoRotateSpeed = 0.5; }   // slow turn on the home page
+  // Home page (auto-rotating): fit the circle swept by the farthest point (hutch ends) so nothing
+  // leaves the frame at any angle. Seen from the isometric elevation (35.26°) a ground circle of
+  // radius R spans R across and 0.577·R up/down; hutches add ~2.7 m of projected height.
+  const R_SWEEP = Math.max(...allPts.map(([x, z]) => Math.hypot(x - cx3, z - cz3))) + 1.5;
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight, half = span * 0.72, a = w / h;
+    renderer.setSize(w, h, false);
+    cam.left = -half * a; cam.right = half * a; cam.top = half; cam.bottom = -half;
+    if (EMBED) cam.zoom = 0.96 * Math.min(half * a / R_SWEEP, half / (0.577 * R_SWEEP + 2.7));
+    cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage); resize();
+
+  // camera moves: keep the viewing direction, glide target, position and zoom
+  const home = { target: controls.target.clone(), pos: cam.position.clone(), zoom: cam.zoom };
+  let fly = null;
+  function flyTo(target, zoom, pos) {
+    const offset = cam.position.clone().sub(controls.target);
+    fly = { target: target.clone(), pos: pos ? pos.clone() : target.clone().add(offset), zoom, t: 0,
+            from: { target: controls.target.clone(), pos: cam.position.clone(), zoom: cam.zoom } };
+  }
+  function stepFly(dt) {
+    if (!fly) return;
+    fly.t = Math.min(1, fly.t + dt / 0.8);
+    const e = fly.t < 0.5 ? 2 * fly.t * fly.t : 1 - (-2 * fly.t + 2) ** 2 / 2;      // ease in-out
+    controls.target.lerpVectors(fly.from.target, fly.target, e);
+    cam.position.lerpVectors(fly.from.pos, fly.pos, e);
+    cam.zoom = fly.from.zoom + (fly.zoom - fly.from.zoom) * e; cam.updateProjectionMatrix();
+    if (fly.t >= 1) fly = null;
+  }
+  controls.addEventListener('start', () => { fly = null; });     // the viewer takes over
+  function resetView() { flyTo(home.target, home.zoom, home.pos); }
+  // zoom-to-fit a beamline: frame its whole length (source to hutch) with a margin
+  function fitBeamline(b) {
+    const [ex, ez] = blEnd(b);
+    const pts = [[b.x, b.z], [ex, ez]]; if (b.branch) pts.push([b.bx, b.bz]);
+    const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]);
+    const c = new THREE.Vector3((Math.min(...xs) + Math.max(...xs)) / 2, BEAM_Y, (Math.min(...zs) + Math.max(...zs)) / 2);
+    const ext = Math.max(Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)), 4) + 4;   // m, with room for the hutch
+    const w = stage.clientWidth, h = stage.clientHeight, halfH = span * 0.72, halfW = halfH * w / h;
+    const zoom = Math.min(halfW, halfH) * 2 / (ext * 1.3);
+    flyTo(c, Math.min(controls.maxZoom, Math.max(controls.minZoom, zoom)));
+  }
+
+  // floor
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(span * 1.4, span * 1.4), new THREE.MeshStandardMaterial({ color: 0x15294a, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(cx3, 0, cz3); floor.visible = !EMBED; scene.add(floor);
+  const grid = new THREE.GridHelper(span * 1.4, Math.round(span * 1.4 / 2), 0x2a4470, 0x1d3458);
+  grid.position.set(cx3, 0.01, cz3); scene.add(grid);
+  if (EMBED) { grid.material.transparent = true; grid.material.opacity = 0.35; }
+
+  const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.2, ...o });
+  const boxAt = (x, y, z, l, hgt, w, heading, m) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(l, hgt, w), m);
+    b.position.set(x, y, z); b.rotation.y = heading; scene.add(b); return b;
+  };
+  const stand = (x, z, w, heading) => boxAt(x, (BEAM_Y - 0.3) / 2, z, w, BEAM_Y - 0.3, w, heading, mat(0x33425c));
+
+  // closed orbit (from the integrated lap) and vacuum chamber hint
+  const orbitPts = path.filter((_, i) => i % 5 === 0).map((q) => new THREE.Vector3(q.x, BEAM_Y, q.z));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(orbitPts, true), 600, 0.035, 6, true), new THREE.MeshBasicMaterial({ color: 0x47a2da })));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(orbitPts, true), 600, 0.14, 12, true),
+    new THREE.MeshStandardMaterial({ color: 0xa9b4c4, metalness: 0.6, roughness: 0.35, transparent: true, opacity: 0.22, depthWrite: false })));
+
+  // dipoles (blue), quadrupoles (red), sextupoles (yellow)
+  const dipMat = mat(0x2f6fd6, { metalness: 0.3 });
+  for (const m of magnets) { boxAt(m.x, BEAM_Y, m.z, m.length, 0.6, m.width, m.angle, dipMat); stand(m.x, m.z, 0.7, m.angle); }
+  const qMat = mat(0xe0453a), sMat = mat(0xf3c623);
+  for (const s of straights) {
+    const L = Math.hypot(s.x1 - s.x0, s.z1 - s.z0), tx = (s.x1 - s.x0) / L, tz = (s.z1 - s.z0) / L;
+    const at = s.kind === 'cell' ? [0.2, 0.5, 0.8].map((f) => f * L) : [];
+    if (s.kind === 'long') { if (s.len > LS * 0.9) at.push(0.6, 1.4, L - 1.4, L - 0.6); else if (Math.hypot(s.x0 - start.x, s.z0 - start.z) < 0.01) at.push(L - 1.4, L - 0.6); else at.push(0.6, 1.4); }
+    for (const a of at) boxAt(s.x0 + tx * a, BEAM_Y, s.z0 + tz * a, 0.35, 0.55, 0.55, s.h, qMat);
+    if (s.kind === 'cell') for (const f of [0.35, 0.65]) boxAt(s.x0 + tx * f * L, BEAM_Y, s.z0 + tz * f * L, 0.22, 0.45, 0.45, s.h, sMat);
+  }
+  // insertion devices at true size: upper and lower pole arrays, opposite polarity across the gap
+  const red = mat(0xe0453a), blue = mat(0x3f7fe0), GAP = 0.06, PH = 0.22;
+  for (const key of ['MPW', 'U60']) {
+    for (const pole of IDS[key].poles) {
+      const up = pole.sign > 0, k = Math.abs(pole.f), hgt = PH * (0.5 + 0.5 * k);
+      boxAt(pole.x, BEAM_Y + GAP / 2 + hgt / 2, pole.z, pole.length * 0.9, hgt, 0.28, pole.angle, up ? red : blue);
+      boxAt(pole.x, BEAM_Y - GAP / 2 - hgt / 2, pole.z, pole.length * 0.9, hgt, 0.28, pole.angle, up ? blue : red);
+    }
+    const c = IDS[key].at, h = deg(IDS[key].h);
+    boxAt(c.x, BEAM_Y + GAP / 2 + PH + 0.08, c.z, IDS[key].len + 0.1, 0.12, 0.4, h, mat(0x8a97a8, { metalness: 0.6 }));   // girder
+    boxAt(c.x, BEAM_Y - GAP / 2 - PH - 0.08, c.z, IDS[key].len + 0.1, 0.12, 0.4, h, mat(0x8a97a8, { metalness: 0.6 }));
+    stand(c.x, c.z, 0.5, h);
+  }
+  { // SWLS: superconducting magnet in a cryostat
+    const c = IDS.SWLS.at, cry = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.0, 24), mat(0xf39a2b, { metalness: 0.5 }));
+    cry.rotation.x = Math.PI / 2; cry.position.set(c.x, BEAM_Y, c.z); scene.add(cry); stand(c.x, c.z, 0.5, 0);
+  }
+
+  // beamlines: pipe from the source, front-end valve block, experimental hutch, label
+  const blObjs = [];
+  const pipeMat = () => new THREE.MeshStandardMaterial({ color: 0xdfe6ee, metalness: 0.6, roughness: 0.3, transparent: true, depthWrite: false });   // see-through so the light inside shows
+  const hutchMat = () => new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.8, depthWrite: false });
+  function pipe(x0, z0, x1, z1, m) {
+    const a = new THREE.Vector3(x0, BEAM_Y, z0), b = new THREE.Vector3(x1, BEAM_Y, z1), len = a.distanceTo(b);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, len, 10), m);
+    p.position.copy(a).lerp(b, 0.5); p.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    scene.add(p); return p;
+  }
+  function label(text) {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+    const g = cv.getContext('2d'); g.fillStyle = 'rgba(15,35,64,0.85)'; g.beginPath(); g.roundRect(4, 6, 248, 52, 14); g.fill();
+    g.fillStyle = '#ffffff'; g.font = '600 34px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(text, 128, 44);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
+    sp.scale.set(3.2, 0.8, 1); sp.renderOrder = 10; scene.add(sp); return sp;
+  }
+  for (const b of BL) {
+    const pm = pipeMat(), hm = hutchMat(), meshes = [];
+    const [ex, ez, etx, etz] = blEnd(b), heading = Math.atan2(-etz, etx);
+    const pipeEnd = b.branch ? [b.bx, b.bz] : [ex, ez];
+    meshes.push(pipe(b.x, b.z, pipeEnd[0] - (b.branch ? 0 : etx * 1.8), pipeEnd[1] - (b.branch ? 0 : etz * 1.8), pm));
+    if (b.branch) meshes.push(pipe(b.bx, b.bz, ex - etx * 1.8, ez - etz * 1.8, pm));
+    const fe = boxAt(b.x + b.tx * 3.2, BEAM_Y, b.z + b.tz * 3.2, 0.5, 0.45, 0.45, Math.atan2(-b.tz, b.tx), pm); meshes.push(fe);
+    const hutch = boxAt(ex - etx * 0.9, 1.25, ez - etz * 0.9, 1.8, 2.5, 1.3, heading, hm); meshes.push(hutch);
+    const lab = label(`BL${b.id}`); lab.position.set(ex - etx * 0.9, 3.2, ez - etz * 0.9);
+    for (const m of meshes) m.userData.bl = b;
+    blObjs.push({ b, pm, hm, lab, meshes });
+  }
+  const idLabels = ['MPW', 'U60', 'SWLS'].map((k) => { const l = label(k); const c = IDS[k].at; l.position.set(c.x, 2.4, c.z); l.scale.set(2.4, 0.6, 1); return l; });
+
+  // electrons and photons: instanced, updated from the shared simulation each frame
+  // bunches and light pulses: Gaussian sprites on quads whose long axis follows the beam and
+  // which turn about that axis to face the camera, so they look the same from any angle
+  const MAXPH = 3000, quad = new THREE.PlaneGeometry(1, 1);
+  const gMat = (cv, opacity) => {
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;   // keep the sprite's colour
+    return new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  };
+  const eMesh = new THREE.InstancedMesh(quad, gMat(SPR_E, 1), BUNCHES);
+  const phMesh = new THREE.InstancedMesh(quad, gMat(gaussCanvas(150, 215, 40), 0.85), MAXPH);   // deeper green: additive overlaps stay green
+  for (const m of [eMesh, phMesh]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.renderOrder = 5; scene.add(m); }
+  const VD = new THREE.Vector3(), AX = new THREE.Vector3(), UPV = new THREE.Vector3(), NV = new THREE.Vector3();
+  function faceQuad(m, i, x, z, tx, tz, L, Wd) {        // write a camera-facing, beam-aligned quad matrix
+    AX.set(tx, 0, tz); UPV.crossVectors(VD, AX);
+    if (UPV.lengthSq() < 1e-8) UPV.set(0, 1, 0); UPV.normalize(); NV.crossVectors(AX, UPV);
+    M.makeBasis(AX.multiplyScalar(L), UPV.multiplyScalar(Wd), NV); M.setPosition(x, BEAM_Y, z); m.setMatrixAt(i, M);
+  }
+  const TS = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Vd = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), S0 = new THREE.Vector3(0, 0, 0);
+
+  // picking
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), pickables = blObjs.flatMap((o) => o.meshes);
+  const pick3 = (e) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(mouse, cam); const hit = ray.intersectObjects(pickables, false)[0];
+    return hit ? hit.object.userData.bl : null;
+  };
+  let down = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const b = pick3(e); if (b) select(b); } });
+  renderer.domElement.addEventListener('pointermove', (e) => { hover = pick3(e); renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'; });
+  renderer.domElement.addEventListener('pointerleave', () => { hover = null; });
+
+  function render() {
+    const focus = hover || selected, showLabels = labelsOn();
+    for (const o of blObjs) {
+      const on = !focus || focus === o.b, sel = focus === o.b;
+      o.pm.color.set(sel ? 0xafd136 : 0xdfe6ee); o.pm.opacity = sel ? 0.55 : on ? 0.35 : 0.12;
+      o.hm.opacity = sel ? 0.45 : on ? 0.22 : 0.07; o.hm.color.set(sel ? 0xafd136 : 0xffffff);
+      o.lab.visible = showLabels; o.lab.material.opacity = on ? 1 : 0.35;
+    }
+    for (const l of idLabels) l.visible = showLabels;
+    // metres per screen pixel at the current zoom; keep light ≥ ~3 px wide and electrons ≥ ~6 px
+    const mPerPx = (cam.top - cam.bottom) / cam.zoom / renderer.domElement.clientHeight;
+    cam.getWorldDirection(VD);
+    const Lq = Math.max(SPRITE_LEN, 14 * mPerPx), Wl = Math.max(0.35, 7 * mPerPx), We = Math.max(0.5, 9 * mPerPx);
+    for (let b = 0; b < BUNCHES; b++) { const q = path[bunches[b]]; faceQuad(eMesh, b, q.x, q.z, q.tx, q.tz, Math.max(SPRITE_LEN, 16 * mPerPx), We); }
+    eMesh.instanceMatrix.needsUpdate = true;
+    let n3 = 0;
+    for (const ph of photons) {
+      if (n3 >= MAXPH) break;
+      const fade = ph.life < 0.6 ? ph.life / 0.6 : 1;   // pulse centred on the photon position
+      faceQuad(phMesh, n3++, ph.x, ph.z, ph.tx, ph.tz, Lq * fade, Wl * fade);
+    }
+    phMesh.count = n3; phMesh.instanceMatrix.needsUpdate = true;
+    stepFly(1 / 60);
+    controls.update(); renderer.render(scene, cam);
+  }
+  return { renderer, render, controls, resetView, fitBeamline };
+}
+async function setView(v) {
+  view = v;
+  document.querySelectorAll('.view-toggle button').forEach((b) => { const on = b.dataset.view === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  document.getElementById('ring').style.display = v === '2d' ? 'block' : 'none';
+  document.getElementById('hint3d').hidden = v !== '3d';
+  if (v === '3d' && !T) T = await build3D();
+  if (T) T.renderer.domElement.style.display = v === '3d' ? 'block' : 'none';
+  document.getElementById('resetView').hidden = v !== '3d';
+}
+document.getElementById('resetView').addEventListener('click', () => { if (T) T.resetView(); });
+document.querySelector('.view-toggle').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+
+size();
+// open with a beamline highlighted when linked as siam-photon.html#BL1.1W (e.g. from the Team page)
+{
+  const want = decodeURIComponent(location.hash.slice(1)).replace(/^BL/i, '');
+  const hit = BL.find((b) => b.id.toLowerCase() === want.toLowerCase());
+  if (hit) select(hit);
+}
+let last = performance.now();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the home-page hero embeds this page in 3D isometric view
+if (document.documentElement.classList.contains('embed')) setView('3d');
+// rAF time can precede `last` on the first frame, so clamp dt at 0
+function loop(now) { const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now; draw(reduce ? 0 : dt); if (view === '3d' && T) T.render(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เลี้ยวอิเล็กตรอน · Module 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+  <style>.back-to-site{color:#8ea0b8;text-decoration:none;font-size:13px;border:1px solid rgba(120,160,220,.18);border-radius:8px;padding:5px 9px;white-space:nowrap}.back-to-site:hover{color:#e6edf7}</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="labels"></div>
+
+  <header class="topbar">
+    <a href="../../sims.html" class="back-to-site" title="Back to BIS simulations">← BIS</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-title">เลี้ยวอิเล็กตรอน</div>
+        <div class="brand-sub">Module 1 · Bending magnet &amp; แรงลอเรนซ์</div>
+      </div>
+    </div>
+    <nav id="levelTabs" class="tabs" aria-label="เลือกด่าน"></nav>
+    <button id="btnHelp" class="ghost" title="วิธีเล่น">?</button>
+  </header>
+
+  <aside class="panel left" id="briefPanel">
+    <div class="eyebrow" id="lvlNo">ด่าน 1</div>
+    <h1 id="lvlTitle">—</h1>
+    <p id="lvlBrief" class="muted"></p>
+    <div class="goal"><span class="goal-tag">เป้าหมาย</span><span id="lvlGoal"></span></div>
+    <div id="stageBadge" class="stage-badge" hidden></div>
+    <div class="hints">
+      <div class="hints-head">
+        <span>คำใบ้</span>
+        <button id="btnHint" class="link">เปิดคำใบ้ถัดไป</button>
+      </div>
+      <ol id="hintList"></ol>
+    </div>
+    <details class="physics" open>
+      <summary>ฟิสิกส์ที่ใช้</summary>
+      <div class="eq">F = q v × B</div>
+      <div class="eq">ρ [m] = 3.3356 · p [GeV/c] / B [T]</div>
+      <p class="muted small">แรงตั้งฉากกับความเร็วเสมอ → เปลี่ยนทิศ ไม่เปลี่ยนอัตราเร็ว ใช้ Boris pusher และ fixed timestep ใน physics core หน่วย SI</p>
+    </details>
+  </aside>
+
+  <aside class="panel right" id="inspector">
+    <section>
+      <div class="sec-title">ลำอิเล็กตรอน</div>
+      <dl class="readout" id="beamReadout"></dl>
+    </section>
+
+    <section id="invSection">
+      <button id="btnAdd" class="primary-outline wide">+ วางแม่เหล็ก <span id="invCount" class="pill">0</span></button>
+    </section>
+
+    <section id="magSection" hidden>
+      <div class="sec-title">แม่เหล็กที่เลือก <span id="magName" class="pill"></span></div>
+      <label class="field-label" for="bRange">ความเข้มสนาม B</label>
+      <div class="b-row">
+        <input type="range" id="bRange" min="-2" max="2" step="0.001" value="0" />
+        <input type="number" id="bNum" min="-2" max="2" step="0.001" value="0" />
+        <span class="unit">T</span>
+      </div>
+      <div class="b-steps">
+        <button data-db="-0.1">−0.1</button><button data-db="-0.01">−0.01</button><button data-db="-0.001">−0.001</button>
+        <button data-db="0.001">+0.001</button><button data-db="0.01">+0.01</button><button data-db="0.1">+0.1</button>
+      </div>
+      <dl class="readout" id="magReadout"></dl>
+      <button id="btnLock" class="ghost wide" hidden>🔓 ปลดล็อกตำแหน่ง</button>
+      <div class="row-btns" id="rotRow">
+        <button id="btnRotL" title="Q">⟲ หมุน</button>
+        <button id="btnRotR" title="E">หมุน ⟳</button>
+        <button id="btnDel" class="danger" title="Delete">ลบ</button>
+      </div>
+      <button id="btnApplyAll" class="ghost wide">ใช้ B นี้กับทุกตัว</button>
+    </section>
+    <p class="muted small" id="selectHint">คลิกแม่เหล็กเพื่อเลือกและปรับ B</p>
+  </aside>
+
+  <div class="hud" id="hud" hidden>
+    <div><span>ขบวน bunch</span><b id="hudN">0</b></div>
+    <div><span>ระยะทาง (bunch นำ)</span><b id="hudS">0</b></div>
+    <div><span>เวลา</span><b id="hudT">0</b></div>
+    <div><span>|v| / c</span><b id="hudV">—</b></div>
+    <div><span>B ที่อิเล็กตรอน</span><b id="hudB">0</b></div>
+    <div><span>|F| = |q|vB</span><b id="hudF">0</b></div>
+  </div>
+
+  <footer class="bottombar">
+    <button id="btnFire" class="fire">▶ ยิงอิเล็กตรอน <kbd>Space</kbd></button>
+    <button id="btnReset" class="ghost">⟲ เริ่มใหม่</button>
+    <label class="toggle"><input type="checkbox" id="chkPredict" /> <span>ทำนายเส้นทาง</span></label>
+    <label class="speed">ช้า <input type="range" id="speed" min="0.5" max="12" step="0.5" value="4" /> เร็ว</label>
+    <label class="speed" title="ระยะห่างระหว่าง bunch ในขบวน · เครื่องจริงที่ใช้ RF 500 MHz ห่างกัน 2 ns ≈ 0.6 m">ระยะห่าง bunch <input type="range" id="spacing" min="0.2" max="4" step="0.1" value="1" /> <b id="spacingVal" class="spacing-val">1.0 m · 3.3 ns</b></label>
+    <div class="scale-badge" id="scaleBadge" title="ปรับ scale ได้ แต่ห้ามเปลี่ยนกฎ"></div>
+  </footer>
+
+  <div class="viewctl">
+    <button id="btnViewL" title="หมุนมุมกล้อง [">⟲</button>
+    <button id="btnViewR" title="หมุนมุมกล้อง ]">⟳</button>
+    <button id="btnTop" title="สลับมุมมองจากด้านบน (T)">2D</button>
+    <button id="btnZoomIn" title="ซูมเข้า">+</button>
+    <button id="btnZoomOut" title="ซูมออก">−</button>
+  </div>
+
+  <div class="modal" id="result" hidden>
+    <div class="card">
+      <div class="result-icon" id="resIcon">✓</div>
+      <h2 id="resTitle">—</h2>
+      <p id="resText"></p>
+      <p class="lesson" id="resLesson"></p>
+      <div class="row-btns">
+        <button id="resRetry" class="ghost">ลองอีกครั้ง</button>
+        <button id="resNext" class="primary">ด่านถัดไป →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="help" hidden>
+    <div class="card left-align">
+      <h2>วิธีเล่น</h2>
+      <ul>
+        <li><b>คลิก</b> แม่เหล็กเพื่อเลือก · <b>ลาก</b> เพื่อย้าย (ถ้าไม่ได้ล็อกไว้)</li>
+        <li><b>Q / E</b> หมุน 15° · <b>Shift + Q / E</b> หมุน 1°</li>
+        <li><b>Delete</b> ลบแม่เหล็ก · <b>Esc</b> ยกเลิก</li>
+        <li><b>Space</b> ยิง / หยุด · <b>[ ]</b> หมุนกล้อง · <b>T</b> มุมมองจากด้านบน · <b>ล้อเมาส์</b> ซูม · <b>ลากพื้นที่ว่าง</b> เลื่อนกล้อง</li>
+        <li>สีฟ้าในช่องแม่เหล็ก = B ชี้ขึ้น · สีชมพู = B ชี้ลง · ลูกศรส้ม = แรงลอเรนซ์ · ลูกศรเขียว = ความเร็ว</li>
+      </ul>
+      <p class="muted small">ขนาดในฉากเป็นเมตรจริง และ γ เป็นค่าจริง ปรับเฉพาะเวลาให้ช้าลงเพื่อให้มองเห็น ตามหลัก "ปรับ scale ได้ ห้ามเปลี่ยนกฎ"</p>
+      <div class="row-btns"><button id="helpClose" class="primary">เริ่มเล่น</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
