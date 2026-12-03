@@ -33,7 +33,7 @@ window.BIS = {
       roles: ['Acting Chief, Beamline Division', 'Head, Beamline Instrumentation Section', 'Beamline Scientist'],   // highest position first
       focus: ['BL1.1W', 'BL7.2W', 'Beamline instrumentation', 'In-situ measurement', 'XAS', 'XRD', 'GIXRD', 'XRF', 'TXRF', 'XRR', 'Residual stress'], email: 'chatree@slri.or.th', ext: '1493',
       education: 'PhD in Materials Science and Engineering, Lehigh University, USA',
-      bio: 'Leads beamline system operations and instrumentation development at SLRI, including beamline design for the 3.0 GeV SPS-II project. Works on in-situ measurement systems and synchrotron X-ray characterization (XAS, XRD, GIXRD, XRF, TXRF, XRR, residual stress).',
+      bio: 'Leads beamline operations and instrumentation development at SLRI, including beamline design for the 3.0 GeV SPS-II project. Works on in-situ measurement systems and synchrotron X-ray characterization (XAS, XRD, GIXRD, XRF, TXRF, XRR, residual stress).',
       links: { orcid: 'https://orcid.org/0000-0001-6643-5400', scholar: 'https://scholar.google.com/citations?hl=en&user=nnOKhlIAAAAJ' } },
     { title: 'Dr.', name: 'Pornthep Pongchalee', nameTh: 'พรเทพ ป้องชาลี', group: 'staff', photo: 'assets/img/team/pornthep.jpg?v=2',
       roles: ['Beamline Scientist'], focus: ['BL1.1W', 'DCM', 'Monochromators', 'Beamline optics', 'Optical metrology', 'Simulation'], email: 'pornthep@slri.or.th', ext: '1456',
@@ -211,15 +211,23 @@ window.BIS = {
 
   /* ---------- simulations & games ---------- */
   sims: [
-    { title: 'Siam Photon Source (SPS) and beamlines', href: 'sims/siam-photon.html', kind: 'Interactive · top + 3D view', icon: 'sim',
+    { title: 'Siam Photon Source (SPS) and beamlines', href: 'sims/siam-photon.html', kind: 'Interactive · top + 3D view', icon: 'sim', thumb: 'assets/img/sims/siam-photon.jpg', credit: 'Pornthep Pongchalee', creditId: 'pornthep',
       summary: 'The 1.2 GeV Siam Photon Source (SPS) with its insertion devices (MPW, U60, SWLS) and beamlines. Light leaves each bend and travels down the beamlines. Explore it from the top or in a rotatable 3D view.' },
-    { title: 'Steer the electron (Module 1)', href: 'sims/module1/index.html', kind: 'Three.js · game · Thai UI', icon: 'game',
+    { title: 'Steer the electron (Module 1)', href: 'sims/module1/index.html', kind: 'Three.js · game · Thai UI', icon: 'game', thumb: 'assets/img/sims/module1.jpg', credit: 'Pornthep Pongchalee', creditId: 'pornthep',
       summary: 'Place bending magnets to guide an electron bunch to a target, change beam energy, then close a storage ring. Real units, Boris-pusher physics.' },
-    { title: 'Beamline explorer (3D)', href: 'sims/beamline-3d.html', kind: 'Three.js · WebGL', icon: 'sim',
+    { title: 'Beamline explorer (3D)', href: 'sims/beamline-3d.html', kind: 'Three.js · WebGL', icon: 'sim', thumb: 'assets/img/sims/beamline-3d.jpg', credit: 'Pornthep Pongchalee', creditId: 'pornthep',
       summary: 'Fly along a beamline from the source to the detector. Click a component to learn what it does.' },
-    { title: 'Monochromator: Bragg’s law', href: 'sims/bragg.html', kind: 'Canvas · interactive', icon: 'optics',
+    { title: 'Monochromator: Bragg’s law', href: 'sims/bragg.html', kind: 'Canvas · interactive', icon: 'optics', thumb: 'assets/img/sims/bragg.jpg', credit: 'Pornthep Pongchalee', creditId: 'pornthep',
       summary: 'Rotate a Si crystal pair and see which photon energy passes, including higher harmonics.' },
-    { title: 'Sample alignment challenge', href: 'sims/align-game.html', kind: 'Mini game · XRR alignment', icon: 'game',
+    { title: 'Sample alignment challenge', href: 'sims/align-game.html', kind: 'Mini game · XRR alignment', icon: 'game', thumb: 'assets/img/sims/align-game.jpg', credit: 'Pornthep Pongchalee', creditId: 'pornthep',
       summary: 'Align a sample on a real stage stack (z_bottom lift, ±5° swivel, top_z lift and an adapter plate) from a motion controller: put the adapter on the centre of rotation, half-cut and level it, then load a sample and correct it with top_z. Ray-traced beam, step-and-dwell scans.' },
+    { title: 'Slope scan simulator (autocollimator + pentaprism)', href: 'https://saetiew.github.io/slope-scan-simulator/', external: true, kind: 'Interactive · Thai UI · external site', icon: 'metrology', thumb: 'assets/img/sims/slope-scan.jpg', credit: 'Jadsada Saetiew', creditId: 'jadsada',
+      summary: 'Measure the slope error of an X-ray mirror by scanning a pentaprism. Set the mirror slope profile, prism position and tilt, focal length and distances, and watch the rays and the spot on the CMOS move. Run the scan to recover the slope and height profile.' },
+    { title: 'Collimator and spatial-filter calculator', href: 'https://saetiew.github.io/collimator-calculator/', external: true, kind: 'Calculator · Thai/English · external site', icon: 'optics', thumb: 'assets/img/sims/collimator.jpg', credit: 'Jadsada Saetiew', creditId: 'jadsada',
+      summary: 'Choose the laser, two lenses and a pinhole, and read off the output beam size, how far it stays parallel, the waist position, Rayleigh range and a recommended pinhole size, with the equations behind each number.' },
+    { title: 'Fizeau interferometer bench', href: 'https://saetiew.github.io/fizeau-simulator/', external: true, kind: 'Interactive · Thai UI · external site', icon: 'metrology', thumb: 'assets/img/sims/fizeau.jpg', credit: 'Jadsada Saetiew', creditId: 'jadsada',
+      summary: 'A HeNe Fizeau bench with beam expander, beam splitter, reference flat and camera. Change the lenses, pinhole and spacing and see the fringe image, fringe visibility, coherence, and a phase-shifting surface measurement.' },
+    { title: 'X-ray tomographic microscopy (XTM) bench', href: 'https://saetiew.github.io/xtm-simulator/', external: true, kind: 'Interactive · Thai UI · external site', icon: 'detector', thumb: 'assets/img/sims/xtm.jpg', credit: 'Jadsada Saetiew', creditId: 'jadsada',
+      summary: 'Follow X-rays through a rotating sample onto a scintillator and camera. Swap the objective lens, scintillator thickness and sample to see the pixel size, field of view, focus, phase contrast and scan time, and the steps to redo after each change.' },
   ],
 };

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/style.css?v=20261260">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261269">
   <style>
     /* compact cards: many people per row; click opens the full profile */
     .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(176px, calc((100% - 4 * 14px) / 5))), 1fr)); gap: 14px; }   /* at most 5 cards per row on wide screens */
@@ -48,6 +48,12 @@
     .profile .links a { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--text); }
     .profile .links a:hover { border-color: var(--blue); text-decoration: none; }
     .profile .links svg { width: 14px; height: 14px; }
+    .profile .works { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .profile .works .wt { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .profile .works a { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 13.5px; color: var(--text); border-bottom: 1px solid var(--line); }
+    .profile .works a:last-child { border-bottom: 0; }
+    .profile .works a i { font-style: normal; color: var(--accent); }
+    .profile .works a:hover span { color: var(--accent); text-decoration: underline; }
     .profile .ask { font-size: 13px; color: var(--muted); }
     .profile .ask b { color: var(--text); font-weight: 600; }
     .who { margin-top: 32px; }
@@ -81,7 +87,7 @@
     </div>
   </section>
 </main>
-<script src="./assets/js/data.js?v=20261268"></script>
+<script src="./assets/js/data.js?v=20261272"></script>
 <script src="./assets/js/site.js?v=20261260"></script>
 <script>
 
@@ -108,6 +114,13 @@ function linksHTML(L) {
   if (L.scholar) a.push(`<a href="${h(L.scholar)}" target="_blank" rel="noopener">${ICON.scholar}Scholar</a>`);
   if (L.researchgate) a.push(`<a href="${h(L.researchgate)}" target="_blank" rel="noopener">${ICON.rg}ResearchGate</a>`);
   return a.length ? `<div class="links">${a.join('')}</div>` : '';
+}
+// simulations and games this person built (credit in data.js: creditId = email prefix)
+function worksHTML(p) {
+  const w = BIS.sims.filter((s) => s.creditId === pid(p));
+  if (!w.length) return '';
+  return `<div class="works"><div class="wt">${L('Simulations & games', 'สื่อจำลองและเกม')} · ${w.length}</div>${w.map((s) =>
+    `<a href="${h(s.href)}"${s.external ? ' target="_blank" rel="noopener"' : ''}><span>${h(s.title)}</span><i>${s.external ? '↗' : '→'}</i></a>`).join('')}</div>`;
 }
 // "Who to contact": one set of tags per person; BL… tags are beamlines, the rest are topics
 function renderWho() {
@@ -157,6 +170,7 @@ function openProfile(id) {
       ${p.education ? `<div class="edu">${ICON.cap}<span>${h(p.education)}</span></div>` : ''}
       ${p.bio ? `<p class="bio">${h(p.bio)}</p>` : ''}
       ${(p.focus || []).length ? `<div style="margin-top:12px">${p.focus.map(tagHTML).join('')}</div>` : ''}
+      ${worksHTML(p)}
       ${linksHTML(p.links)}
       ${p.email || p.ext ? `<div class="contact">
         ${p.email ? `<a href="mailto:${h(p.email)}">${h(p.email)}</a>` : ''}

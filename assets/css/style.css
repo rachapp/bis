@@ -171,6 +171,8 @@ a.card:hover { text-decoration: none; border-color: var(--line-strong); transfor
 .card p { color: var(--muted); font-size: 14.5px; margin-bottom: 0; }
 .card .icon { width: 42px; height: 42px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 14px; }
 .card .icon svg { width: 22px; height: 22px; }
+.card .credit { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.card .credit b { color: var(--text); font-weight: 600; }
 .card .more { display: inline-block; margin-top: 12px; font-size: 14px; color: var(--accent); }
 .card-thumb { aspect-ratio: 16 / 9; border-radius: 10px; margin: -6px -6px 14px; background: var(--surface-2); overflow: hidden; display: grid; place-items: center; color: var(--muted); }
 
@@ -426,3 +428,9 @@ html[lang="th"] body { line-height: 1.75; }
   .brand-text span { display: none; }
   .nav-tools .icon-btn, .menu-btn { width: 34px; height: 34px; }
 }
+
+/* thumbnail cards + 3-up simulations grid */
+.card .thumb { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top left; border-radius:10px; margin-bottom:12px; border:1px solid var(--line, rgba(128,128,128,.25)); background:#0b1220; }
+.grid.c3x { grid-template-columns: repeat(3, minmax(0,1fr)); }
+@media (max-width: 960px) { .grid.c3x { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 600px) { .grid.c3x { grid-template-columns: 1fr; } }
