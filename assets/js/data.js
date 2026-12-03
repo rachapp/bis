@@ -153,7 +153,7 @@ window.BIS = {
       how: 'X-rays hit the sample at grazing angles and the reflected intensity is recorded while the angle is scanned. Interference between reflections from the surface and buried interfaces produces fringes (Kiessig fringes). Their spacing gives the layer thickness, the critical angle gives the density, and the fall-off gives the roughness.', },
     { id: 'stress', name: 'Residual stress', icon: 'stress', lab: 'thinfilm',
       measures: ['In-plane stress in films and coatings'],
-      how: 'Residual stress is the stress left in a film or part after it is made. TODO: describe the method used (for example, substrate curvature with the Stoney equation, or X-ray diffraction with the sin²ψ method).', },
+      how: 'Residual stress is the stress left in a film or part after it is made.', },
   ],
 
   /* ---------- labs (draft grouping, rename as needed) ----------
