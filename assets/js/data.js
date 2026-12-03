@@ -27,7 +27,7 @@ window.BIS = {
             tags starting with BL go under Beamlines, the rest under Topics.
      ext: internal phone extension(s)
      optional: nameTh (Thai name), education ('PhD in Physics, University, year'),
-               bio (1–2 sentences), links { orcid, scholar, researchgate }                 */
+               bio (1–2 sentences), links { orcid, scholar, researchgate, linkedin }                 */
   team: [
     { title: 'Dr.', name: 'Chatree Saiyasombat', nameTh: 'ชาตรี ไสยสมบัติ', group: 'staff', photo: 'assets/img/team/chatree.jpg',
       roles: ['Acting Chief, Beamline Division', 'Head, Beamline Instrumentation Section', 'Beamline Scientist'],   // highest position first
@@ -40,10 +40,16 @@ window.BIS = {
       education: 'PhD in Physics, University of Strathclyde, UK',
       bio: 'Computational physicist turned instrument developer. PhD research on free-electron laser (FEL) simulation; now develops monochromators and optical metrology systems for the beamlines. Conceived the interactive simulations and games on this site, using that computational background to show how the instruments work.',
       links: { orcid: 'https://orcid.org/0009-0000-3854-4394', scholar: 'https://scholar.google.com/citations?user=CQnF1_0AAAAJ' } },
-    { title: 'Dr.', name: 'Phakkhananan Pakawanit', nameTh: 'ภัคนนันท์ ภัควนิตย์', group: 'staff', photo: 'assets/img/team/phakkhananan.jpg',
-      roles: ['Beamline Scientist'], focus: ['BL1.2W', 'Multilayer', 'Mirror coating'], email: 'phakkhananan@slri.or.th', ext: '1472, 1690' },
+    { title: 'Dr.', name: 'Phakkhananan Pakawanit', nameTh: 'ภัคนนันท์ ภัควนิตย์', group: 'staff', photo: 'assets/img/team/phakkhananan.jpg?v=1',
+      roles: ['Beamline Scientist'], focus: ['BL1.2W', 'X-ray tomography (XTM)', 'Multilayer mirrors', 'Nanogenerators', 'Geopolymers', 'Biomaterials'], email: 'phakkhananan@slri.or.th', ext: '1472, 1690',
+      education: 'PhD in Materials Science, Chiang Mai University, 2015',
+      bio: 'Materials scientist and beamline scientist at BL1.2W, applying synchrotron X-ray tomography and materials characterization to nanogenerators and energy materials, geopolymers and industrial-waste materials, and biomaterials such as bone, dentin and food. Also works on multilayer mirrors, scintillators and perovskites.',
+      links: { scholar: 'https://scholar.google.com/citations?hl=en&user=gHVVtMIAAAAJ', researchgate: 'https://www.researchgate.net/profile/Phakkhananan-Pakawanit', linkedin: 'https://th.linkedin.com/in/phakkhananan-pakawanit-66043712b' } },
     { title: 'Dr.', name: 'Wadwan Singhapong', nameTh: 'วาดวัน สิงหพงษ์', group: 'staff', photo: 'assets/img/team/wadwan.jpg',
-      roles: ['Beamline Scientist'], focus: ['DMM', 'Multilayer'], email: 'wadwan@slri.or.th', ext: '1648' },
+      roles: ['Beamline Scientist'], focus: ['DMM', 'Multilayer', 'Multilayer optics', 'Thin films', 'Monochromators', 'Residual stress'], email: 'wadwan@slri.or.th', ext: '1648',
+      education: 'PhD, University of Bath, UK (with Diamond Light Source), 2026',
+      bio: 'Recently joined SLRI after a PhD at the University of Bath, carried out with Diamond Light Source. Works on the design, fabrication and characterization of multilayer thin films, monochromators and laterally graded optics for synchrotron beamlines, including thin-film residual stress.',
+      links: { orcid: 'https://orcid.org/0000-0002-1834-2303', researchgate: 'https://www.researchgate.net/profile/Wadwan-Singhapong-2' } },
     { title: 'Mr.', name: 'Surachet Rattanasuporn', nameTh: 'สุรเชษฐ์ รัตนสุพร', group: 'staff', photo: 'assets/img/team/surachet.jpg',
       roles: ['Laboratory Scientist'], focus: ['BL2.2', 'Beamline utilities'], email: 'surachet@slri.or.th', ext: '1402' },
     { title: 'Mrs.', name: 'Weeraya Wongtepa', nameTh: 'วีรญา วงษ์เตปา', group: 'staff', photo: 'assets/img/team/weeraya.jpg',

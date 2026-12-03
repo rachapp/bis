@@ -26,6 +26,8 @@
     .bl-list { display: flex; flex-direction: column; gap: 4px; }
     .bl-group { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
     .bl-item { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: baseline; text-align: left; font: inherit; font-size: 13.5px; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; color: var(--text); cursor: pointer; }
+    .bl-item.off { opacity: .45; }
+    .bl-item.off span { text-decoration: line-through; }
     .bl-item:hover, .bl-item.on { border-color: var(--blue); background: var(--accent-soft); }
     .bl-item b { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
     .bl-info { min-height: 88px; }
@@ -208,6 +210,7 @@ window.__ringCheck = { lap, totalBendDeg: bend * 180 / Math.PI, closure, B: magn
 // distance between the left and right long straights matches the computed lattice.
 const leftS = straights.find((s) => Math.abs(s.h - deg(-270)) < 1e-6 || Math.abs(s.h - deg(90)) < 1e-6);
 const rightS = straights.find((s) => Math.abs(s.h - deg(-90)) < 1e-6);
+const botS = straights.find((s) => s.kind === 'long' && Math.abs(s.len - LS_MPW) < 1e-6);   // the long straight between the BL4 and BL5 dipoles
 const MAP_SEP_PX = 345;                                           // SWLS line x=720 to U60 line x=1065 on the map
 const M_PER_PX = (Math.abs(rightS.x0 - leftS.x0) - EXTRA) / MAP_SEP_PX;   // scale from the real (7 m) layout
 const px = (v) => v * M_PER_PX;
@@ -217,6 +220,7 @@ const dirH = (h) => ({ tx: Math.cos(h), tz: -Math.sin(h) });          // visual 
 const IDS = {
   MPW: { name: 'MPW', full: 'Multipole wiggler, 2.2 T, 220 mm period', at: { x: start.x, z: start.z }, len: mpwPoles.length * ID_SPEC.MPW.lam / 2, poles: mpwPoles, h: 0 },
   U60: { name: 'U60', full: 'Undulator, 0.55 T, 60 mm period', at: rightMid, len: u60Poles.length * ID_SPEC.U60.lam / 2, poles: u60Poles, h: -90 },
+  SMPW: { name: 'SMPW', full: 'Superconducting multipole wiggler', at: mid(botS), len: px(40), color: '#f39a2b', h: 180 },
   SWLS: { name: 'SWLS', full: 'Superconducting wavelength shifter', at: mid(leftS), len: px(18), color: '#f39a2b', h: 90 },
 };
 
@@ -229,10 +233,11 @@ const BL = [
   { id: '3.2Ua', tech: 'PES', src: 'U60', h: -90, len: px(265), branch: { h: -74, len: px(120) } },   // shortened for display
   { id: '3.2Ub', tech: 'PEEM', src: 'U60', h: -90, len: px(320) },                                    // shortened for display
   { id: '4.1', tech: 'IR Spectroscopy and Imaging', src: 'BM', bend: 138, len: px(125) },
+  { id: '5.1W', tech: 'Hard X-ray XAS', src: 'SMPW', h: 184, len: px(290), lab: [-14, 18], note: 'New beamline on the superconducting multipole wiggler (SMPW) in the straight between the BL4 and BL5 dipoles.' },
   { id: '5.2', tech: 'XAS', src: 'BM', bend: 185, len: px(145) },
   { id: '6a', tech: 'DXL', src: 'BM', bend: 233, len: px(225) },
-  { id: '6b', tech: 'micro-XRF', src: 'BM', bend: 243, len: px(100) },
-  { id: '7.2W', tech: 'MX', src: 'SWLS', h: 90, len: px(310) },                                       // shortened for display
+  { id: '6b', tech: 'micro-XRF', src: 'BM', bend: 243, len: px(100), inactive: true, note: 'Moved: micro-XRF now runs at BL7.2W.' },   // greyed out: no light, drawn as a ghost
+  { id: '7.2W', tech: 'Multiple X-ray Techniques (MX, micro-XRF)', src: 'SWLS', h: 90, len: px(310) },                                       // shortened for display
   { id: '8', tech: 'XAS', src: 'BM', bend: 319, len: px(115) },
 ];
 const emit = new Map();                       // path index -> list of photon templates
@@ -241,7 +246,7 @@ for (const b of BL) {
   if (b.src === 'BM') {
     const i = path.findIndex((q) => q.bend * 180 / Math.PI >= b.bend);
     const q = path[i]; b.x = q.x; b.z = q.z; b.tx = q.tx; b.tz = q.tz; b.srcName = `Dipole, ${(b.bend % 45).toFixed(0)}° into the bend`;
-    addEmit(i, { bl: b, life: b.len });
+    if (!b.inactive) addEmit(i, { bl: b, life: b.len });
   } else {
     const id = IDS[b.src], d = dirH(deg(b.h));
     b.x = id.at.x; b.z = id.at.z; b.tx = d.tx; b.tz = d.tz; b.srcName = `${id.name}: ${id.full}`;
@@ -256,7 +261,7 @@ for (const key of Object.keys(IDS)) {
   const id = IDS[key], c0 = idIndex(id.at), half = Math.round(id.len / 2 / SEG);
   const lines = BL.filter((b) => b.src === key);
   let r = 0;
-  for (let i = c0 - half; i <= c0 + half; i += key === 'SWLS' ? 2 : 3) {
+  for (let i = c0 - half; i <= c0 + half; i += key === 'SWLS' || key === 'SMPW' ? 2 : 3) {
     const b = lines[r++ % lines.length], off = (i - c0) * SEG;
     addEmit(i, { bl: b, fromId: true, off });
   }
@@ -325,13 +330,14 @@ let draw = function (dt) {
   // beamlines
   for (const b of BL) {
     const on = !focus || focus === b, [ex, ez, etx, etz] = blEnd(b);
-    ctx.globalAlpha = on ? 0.55 : 0.12; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = focus === b ? 2.6 : 1.5;
+    ctx.globalAlpha = b.inactive ? (focus === b ? 0.4 : 0.22) : on ? 0.55 : 0.12; ctx.strokeStyle = b.inactive ? '#8d9aab' : '#ffffff'; ctx.lineWidth = focus === b ? 2.6 : 1.5;
+    ctx.setLineDash(b.inactive ? [4, 4] : []);
     ctx.beginPath(); ctx.moveTo(SX(b.x), SY(b.z));
     if (b.branch) ctx.lineTo(SX(b.bx), SY(b.bz));
-    ctx.lineTo(SX(ex), SY(ez)); ctx.stroke();
-    rect(ex - etx * px(14), ez - etz * px(14), Math.atan2(-etz, etx), px(28), px(18), '#ffffff', on ? 0.12 : 0.04, on ? 0.6 : 0.15);
+    ctx.lineTo(SX(ex), SY(ez)); ctx.stroke(); ctx.setLineDash([]);
+    rect(ex - etx * px(14), ez - etz * px(14), Math.atan2(-etz, etx), px(28), px(18), b.inactive ? '#8d9aab' : '#ffffff', b.inactive ? 0.05 : on ? 0.12 : 0.04, b.inactive ? 0.3 : on ? 0.6 : 0.15);
     if (labelsOn()) {
-      ctx.globalAlpha = on ? 0.95 : 0.3; ctx.fillStyle = focus === b ? GREEN : '#dbe7f5';
+      ctx.globalAlpha = b.inactive ? 0.4 : on ? 0.95 : 0.3; ctx.fillStyle = b.inactive ? '#8d9aab' : focus === b ? GREEN : '#dbe7f5';
       ctx.font = `${focus === b ? 600 : 500} ${FS}px Inter, sans-serif`;
       let lx = SX(ex + etx * px(22)), ly = SY(ez + etz * px(22));
       ctx.textAlign = etx > 0.3 ? 'left' : etx < -0.3 ? 'right' : 'center';
@@ -369,7 +375,7 @@ let draw = function (dt) {
     } else rect(q.x, q.z, Math.atan2(-q.tz, q.tx), id.len, 0.55, id.color, 0.85, 0);
     if (labelsOn()) {
       ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff'; ctx.font = `600 ${FS}px Inter, sans-serif`;
-      const nx = -q.tz, nz = q.tx, sgn = id.name === 'SWLS' ? -1 : 1;   // label on the inner side of the ring
+      const nx = -q.tz, nz = q.tx, sgn = id.name === 'SWLS' || id.name === 'SMPW' ? -1 : 1;   // label on the inner side of the ring
       const lx = q.x + (id.name === 'MPW' ? 0 : -nx * sgn * 1.6), lz = q.z + (id.name === 'MPW' ? 1.4 : -nz * sgn * 1.6);
       ctx.textAlign = 'center'; ctx.fillText(id.name, SX(lx), SY(lz) + 4); ctx.textAlign = 'left';
     }
@@ -434,13 +440,13 @@ let draw = function (dt) {
 /* ================= UI ================= */
 const info = document.getElementById('info'), list = document.getElementById('list');
 const groups = [['Insertion-device beamlines', BL.filter((b) => b.src !== 'BM')], ['Bending-magnet beamlines', BL.filter((b) => b.src === 'BM')]];
-list.innerHTML = groups.map(([g, items]) => `<div class="bl-group">${g}</div>` + items.map((b) => `<button class="bl-item" data-id="${b.id}"><b>BL${b.id}</b><span>${b.tech}</span></button>`).join('')).join('');
+list.innerHTML = groups.map(([g, items]) => `<div class="bl-group">${g}</div>` + items.map((b) => `<button class="bl-item${b.inactive ? ' off' : ''}" data-id="${b.id}"><b>BL${b.id}</b><span>${b.tech}</span></button>`).join('')).join('');
 function select(b) {
   selected = selected === b ? null : b;
   if (T && view === '3d') { if (selected) T.fitBeamline(selected); else T.resetView(); }
   list.querySelectorAll('.bl-item').forEach((el) => el.classList.toggle('on', selected && el.dataset.id === selected.id));
   info.innerHTML = selected
-    ? `<h4>BL${selected.id}: ${selected.tech}</h4><p>Source: ${selected.srcName}.${selected.branch ? ' Shares the U60 light with BL3.2Ub through a branching mirror.' : ''}${selected.src === 'MPW' ? ' The three MPW beamlines share the wiggler’s horizontal fan.' : ''}</p>`
+    ? `<h4>BL${selected.id}: ${selected.tech}</h4><p>${selected.inactive ? 'Not in operation: ' : ''}${selected.note ? selected.note + ' ' : ''}Source: ${selected.srcName}.${selected.branch ? ' Shares the U60 light with BL3.2Ub through a branching mirror.' : ''}${selected.src === 'MPW' ? ' The three MPW beamlines share the wiggler’s horizontal fan.' : ''}</p>`
     : '<h4>Pick a beamline</h4><p>Select one from the list or click it in the drawing.</p>';
 }
 list.addEventListener('click', (e) => { const el = e.target.closest('[data-id]'); if (el) select(BL.find((b) => b.id === el.dataset.id)); });
@@ -606,6 +612,11 @@ async function build3D() {
     cry.rotation.x = Math.PI / 2; cry.position.set(c.x, BEAM_Y, c.z); scene.add(cry); stand(c.x, c.z, 0.5, 0);
   }
 
+  { // SMPW: superconducting multipole wiggler, a longer cryostat than the SWLS
+    const c = IDS.SMPW.at, cry = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.2, 24), mat(0xf39a2b, { metalness: 0.5 }));
+    cry.rotation.x = Math.PI / 2; cry.position.set(c.x, BEAM_Y, c.z); scene.add(cry); stand(c.x, c.z, 0.5, deg(180));
+  }
+
   // beamlines: pipe from the source, front-end valve block, experimental hutch, label
   const blObjs = [];
   const pipeMat = () => new THREE.MeshStandardMaterial({ color: 0xdfe6ee, metalness: 0.6, roughness: 0.3, transparent: true, depthWrite: false });   // see-through so the light inside shows
@@ -635,7 +646,7 @@ async function build3D() {
     for (const m of meshes) m.userData.bl = b;
     blObjs.push({ b, pm, hm, lab, meshes });
   }
-  const idLabels = ['MPW', 'U60', 'SWLS'].map((k) => { const l = label(k); const c = IDS[k].at; l.position.set(c.x, 2.4, c.z); l.scale.set(2.4, 0.6, 1); return l; });
+  const idLabels = ['MPW', 'U60', 'SWLS', 'SMPW'].map((k) => { const l = label(k); const c = IDS[k].at; l.position.set(c.x, 2.4, c.z); l.scale.set(2.4, 0.6, 1); return l; });
 
   // electrons and photons: instanced, updated from the shared simulation each frame
   // bunches and light pulses: Gaussian sprites on quads whose long axis follows the beam and
@@ -674,8 +685,8 @@ async function build3D() {
     const focus = hover || selected, showLabels = labelsOn();
     for (const o of blObjs) {
       const on = !focus || focus === o.b, sel = focus === o.b;
-      o.pm.color.set(sel ? 0xafd136 : 0xdfe6ee); o.pm.opacity = sel ? 0.55 : on ? 0.35 : 0.12;
-      o.hm.opacity = sel ? 0.45 : on ? 0.22 : 0.07; o.hm.color.set(sel ? 0xafd136 : 0xffffff);
+      o.pm.color.set(sel ? 0xafd136 : o.b.inactive ? 0x8d9aab : 0xdfe6ee); o.pm.opacity = o.b.inactive ? (sel ? 0.3 : 0.12) : sel ? 0.55 : on ? 0.35 : 0.12;
+      o.hm.opacity = o.b.inactive ? (sel ? 0.2 : 0.05) : sel ? 0.45 : on ? 0.22 : 0.07; o.hm.color.set(sel ? 0xafd136 : 0xffffff);
       o.lab.visible = showLabels; o.lab.material.opacity = on ? 1 : 0.35;
     }
     for (const l of idLabels) l.visible = showLabels;

@@ -28,9 +28,10 @@
           <div class="control">
             <label for="xtal">Crystal reflection</label>
             <select class="input" id="xtal" style="width:100%">
-              <option value="3.13560">Si(111): d = 3.1356 Å</option>
+              <option value="3.13560" data-f2="1">Si(111): d = 3.1356 Å</option>
+              <option value="1.92007">Si(220): d = 1.9201 Å</option>
               <option value="1.63748">Si(311): d = 1.6375 Å</option>
-              <option value="3.26650">Ge(111): d = 3.2665 Å</option>
+              <option value="3.26650" data-f2="1">Ge(111): d = 3.2665 Å</option>
             </select>
           </div>
           <div class="control">
@@ -48,7 +49,7 @@
             <input type="range" id="cut" min="5" max="30" step="0.5" value="15">
           </div>
           <div class="formula">E[keV] = 12.398 · n / (2d[Å] · sin θ)</div>
-          <p class="muted" style="font-size:13px">In diamond-structure crystals (Si, Ge) the n = 2 reflection, e.g. Si(222), is forbidden by the structure factor. It is very weak but not exactly zero, because of bonding charge and thermal motion. The first strong harmonic is therefore n = 3. The mirror is drawn as a sharp cut-off; in reality reflectivity falls over a range set by the grazing angle and coating (E<sub>c</sub> ∝ 1/angle). Darwin width (bandwidth), glitches and heat load are not modelled.</p>
+          <p class="muted" style="font-size:13px">In diamond-structure crystals (Si, Ge) the reflection (hkl) is allowed only when h, k, l are all odd or all even with h+k+l = 4m. For the (111) cut, n = 2 is (222), which is forbidden: very weak but not exactly zero, because of bonding charge and thermal motion, so the first strong harmonic is n = 3. For Si(220) the harmonics are (440), (660), (880), all allowed, and for Si(311) the n = 2 harmonic is (622), also allowed, so every harmonic must be handled by the mirror or detuning. The mirror is drawn as a sharp cut-off; in reality reflectivity falls over a range set by the grazing angle and coating (E<sub>c</sub> ∝ 1/angle). Darwin width (bandwidth), glitches and heat load are not modelled.</p>
         </aside>
       </div>
     </div>
@@ -147,12 +148,13 @@ function drawPlot(th, d, cut, useMirror) {
   }
   // legend
   ctx.font = '12px "IBM Plex Sans", sans-serif';
-  [['n=1 fundamental', 1], ['n=2 forbidden', 2], ['n=3', 3], ['n=4', 4]].forEach(([l, n], i) => {
+  [['n=1 fundamental', 1], [harmonics[1].allowed ? 'n=2' : 'n=2 forbidden', 2], ['n=3', 3], ['n=4', 4]].forEach(([l, n], i) => {
     ctx.fillStyle = cols[n]; ctx.fillRect(W - pad.r - 130, pad.t + 8 + i * 17, 12, 3); ctx.fillText(l, W - pad.r - 112, pad.t + 13 + i * 17);
   });
 }
 
 function update() {
+  harmonics[1].allowed = !$('xtal').selectedOptions[0].dataset.f2;   // n = 2 is forbidden only for the (111) family, i.e. (222)
   const d = +$('xtal').value, th = +$('theta').value, cut = +$('cut').value, useMirror = $('mirror').checked;
   $('thOut').textContent = th.toFixed(2) + '°';
   $('cutOut').textContent = cut.toFixed(1) + ' keV';
