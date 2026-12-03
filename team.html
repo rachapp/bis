@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./assets/css/style.css?v=20261260">
   <style>
     /* compact cards: many people per row; click opens the full profile */
-    .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 14px; }
+    .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(176px, calc((100% - 4 * 14px) / 5))), 1fr)); gap: 14px; }   /* at most 5 cards per row on wide screens */
     @media (max-width: 560px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
     a.person { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 12px 14px; color: var(--text); text-decoration: none; cursor: pointer; transition: border-color .15s, transform .15s; }
     a.person:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
