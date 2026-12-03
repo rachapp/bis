@@ -209,10 +209,6 @@ window.BIS = {
   km: [
     { title: 'How a double-crystal monochromator selects energy', kind: 'article', topic: 'X-ray optics', date: '2026-10-02', href: 'sims/bragg.html', summary: 'Bragg’s law, crystal choice and harmonics, with an interactive simulation.' },
     { title: 'How electrons are steered: bending magnets', kind: 'article', topic: 'Accelerator', date: '2026-10-01', href: 'sims/module1/index.html', summary: 'Lorentz force and magnetic rigidity, explored in the Steer the electron game.' },
-    { title: '[Sample] XRR basics: reading Kiessig fringes', kind: 'article', topic: 'XRR', date: '2026-09-15', href: '', summary: 'What thickness, density and roughness do to a reflectivity curve.' },
-    { title: '[Sample] KB mirror alignment checklist', kind: 'manual', topic: 'X-ray optics', date: '2026-08-20', href: '', summary: 'Step-by-step alignment of a Kirkpatrick–Baez pair.' },
-    { title: '[Sample] Mirror slope-error measurement', kind: 'slides', topic: 'Metrology', date: '2026-07-01', href: '', summary: 'How we measure and report slope errors.' },
-    { title: '[Sample] Internal seminar recording', kind: 'video', topic: 'General', date: '2026-04-03', href: '', summary: 'Recorded talk from the section seminar series.' },
   ],
 
   /* ---------- simulations & games ---------- */
