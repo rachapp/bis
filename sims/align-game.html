@@ -14,6 +14,8 @@
     :root { --c-zb: #4a90d9; --c-sw: #f0943c; --c-zt: #4fc27a; --c-ad: #a36ee0; --c-sample: #d7dde7; --c-cor: #ff5d8f; --c-beam: #e5e54d; }
     .game { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 16px; align-items: start; }
     @media (max-width: 1060px) { .game { grid-template-columns: 1fr; } }
+    /* the motion controller follows the page while you scroll through the camera, ray trace and scan plot */
+    @media (min-width: 1061px) { .game > .mc { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; } }
     .stage-wrap { display: grid; gap: 16px; }
     .panel-dark { position: relative; background: #070d18; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
     .panel-dark canvas { display: block; width: 100%; }
@@ -23,9 +25,33 @@
     .panel-dark .tools button { font: 12px var(--mono); background: #1d3458; color: #fff; border: 1px solid #2a4470; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
     .panel-dark .tools button:disabled { opacity: .4; cursor: not-allowed; }
     .panel-dark .tools button.on { background: #2a78d6; border-color: #2a78d6; }
+    .panel-dark .tools button.place { background: #2e8b57; border-color: #46d39a; font-weight: 600; }
     .legend { position: absolute; left: 12px; bottom: 8px; display: flex; gap: 12px; flex-wrap: wrap; font: 11px var(--mono); color: rgba(255,255,255,.7); pointer-events: none; }
     .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-    #cam { height: 460px; } #side { height: 230px; } #plot { height: 270px; cursor: crosshair; } #foot { height: 160px; }
+    #foot { height: 160px; }
+    main .container { max-width: 1520px; }
+    /* one compact panel: side camera on the left half, scan graph on the right half */
+    .split { display: grid; grid-template-columns: 1fr 1fr; height: clamp(400px, calc(100vh - 150px), 660px); }
+    .half { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .half + .half { border-left: 1px solid #1d3458; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-bottom: 1px solid #14233c; row-gap: 5px; }
+    .bar .t { font: 12px var(--mono); color: rgba(255,255,255,.65); }
+    .bar .t { flex: 1 1 100%; }
+    .bar .tools { position: static; display: flex; gap: 5px; flex-wrap: wrap; flex: 1 1 100%; }
+    .main button { font: 12px var(--mono); background: #1d3458; color: #fff; border: 1px solid #2a4470; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+    .main button:hover:not(:disabled) { border-color: #47a2da; }
+    .main button:disabled { opacity: .4; cursor: not-allowed; }
+    .main button.on { background: #2a78d6; border-color: #2a78d6; }
+    .main button.place { background: #2e8b57; border-color: #46d39a; font-weight: 600; }
+    .main button.go { background: #2a78d6; border-color: #2a78d6; font-weight: 600; }
+    .cv { position: relative; flex: 1; min-height: 0; }
+    .cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #cam { cursor: grab; touch-action: none; } #cam.drag { cursor: grabbing; } #plot { cursor: crosshair; }
+    .cv .legend { z-index: 1; }
+    .cv .lbl { position: absolute; top: 8px; left: 12px; font-size: 12px; color: rgba(255,255,255,.65); font-family: var(--mono); pointer-events: none; z-index: 1; }
+    .plotbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-top: 1px solid #14233c; font: 12px var(--mono); color: #8fa6c4; flex-wrap: wrap; }
+    @media (max-width: 1060px) { .split { grid-template-columns: 1fr; height: auto; } .half { height: 460px; } .half + .half { border-left: 0; border-top: 1px solid #1d3458; } }
+    @media (min-width: 1061px) { .stage-wrap { position: sticky; top: 84px; } }
 
     .mc { background: #0b1628; color: #d7e3f2; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); font-family: var(--mono); font-size: 12.5px; border: 1px solid #1d3458; }
     .mc h3 { font-family: var(--font-head); color: #fff; font-size: 14px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -69,31 +95,46 @@
 </head>
 <body data-page="sims" data-root="../">
 <main>
-  <section class="section" style="padding-top:28px">
+  <section class="section" style="padding-top:16px">
     <div class="container">
       <div class="breadcrumb"><a href="../sims.html">Simulations</a> / Sample alignment challenge</div>
-      <h1 style="font-size:32px">Sample alignment challenge</h1>
-      <p class="lead" style="margin-bottom:20px">Align a sample on a real stage stack: a <b>z_bottom</b> lift, a <b>±5° swivel</b> whose centre of rotation (COR) lies 90 mm above it, a <b>top_z</b> lift and an <b>adapter plate</b> that holds the sample. First put the adapter top on the COR and bring the COR onto the beam. Then load a sample and correct its height with top_z. Drive the motors from the motion controller, scan step by step, and read the photodiode.</p>
+      <h1 style="font-size:26px;margin:4px 0 6px">Sample alignment challenge</h1>
+      <p class="lead" style="margin:0 0 14px;font-size:15px">The stage is straight but the beam is slightly tilted, and the stages start at random positions. <b>Home all axes</b>, half-cut the adapter top with <b>z_bottom</b>, then pitch the <b>swivel</b> until the adapter top is parallel to the beam; then place the sample and correct it with top_z. In the camera view, scroll to zoom at the cursor and drag to pan. Click the scan graph and press <b>Move stage to cursor</b>.</p>
 
       <div class="game">
         <div class="stage-wrap">
-          <div class="panel-dark"><span class="lbl">SIDE CAMERA · <span id="camScale"></span></span>
-            <div class="tools">
-              <button id="zoomBtn" title="Zoom on the COR">Whole stack</button>
-              <button id="rockBtn" title="Rock the swivel to both limits and keep both images as outlines">Rock ±5°</button>
-              <button id="clrBtn" title="Clear the rock outlines">Clear</button>
-              <button id="lblBtn" class="on" title="Show labels">Labels</button>
-              <button id="sclBtn" class="on" title="Show the engraved scales">Scales</button>
+          <div class="panel-dark main">
+            <div class="split">
+              <div class="half">
+                <div class="bar"><span class="t">SIDE CAMERA · <span id="camScale"></span></span>
+                  <div class="tools">
+                    <button id="loadBtn" class="place" disabled title="Available once the adapter top is half-cut and parallel to the beam">Place sample</button>
+                    <button id="zoutBtn" title="Zoom out">−</button><button id="zinBtn" title="Zoom in">+</button>
+                    <button id="corBtn" title="Zoom on the COR (click again to zoom further)">⌖ COR</button>
+                    <button id="fitBtn" title="Zoom to fit the whole stack (or double-click the view)">⤢ Zoom to fit</button>
+                    <button id="rockBtn" title="Rock the swivel to both limits and keep both images as outlines">Rock ±5°</button>
+                    <button id="clrBtn" title="Clear the rock outlines">Clear</button>
+                    <button id="lblBtn" class="on" title="Show labels">Labels</button>
+                    <button id="sclBtn" class="on" title="Show the engraved scales">Scales</button>
+                  </div>
+                </div>
+                <div class="cv">
+                  <canvas id="cam" title="Mouse wheel: zoom at the cursor · drag: pan · double-click: fit"></canvas>
+                  <div class="legend">
+                    <span><i style="background:var(--c-zb)"></i>z_bottom</span><span><i style="background:var(--c-sw)"></i>swivel</span>
+                    <span><i style="background:var(--c-zt)"></i>top_z</span><span><i style="background:var(--c-ad)"></i>adapter</span>
+                    <span><i style="background:var(--c-sample)"></i>sample</span><span><i style="background:var(--c-cor)"></i>COR</span>
+                  </div>
+                </div>
+              </div>
+              <div class="half">
+                <div class="bar"><span class="t" id="plotTitle">SCAN · home all axes, then scan z_bottom</span></div>
+                <div class="cv"><canvas id="plot"></canvas></div>
+                <div class="plotbar"><span id="cursor">Click the graph to place the cursor</span><span style="display:flex;gap:6px"><button id="plotFit" title="Reset the graph zoom (or double-click the graph). Drag a box to zoom, wheel zooms x (Ctrl+wheel: y), Shift+drag pans, drag the orange cursor to move it">⤢ Reset zoom</button><button id="toCursor" class="go" disabled title="Move the scanned axis to the point clicked on the graph">Move stage to cursor</button></span></div>
+              </div>
             </div>
-            <div class="legend">
-              <span><i style="background:var(--c-zb)"></i>z_bottom</span><span><i style="background:var(--c-sw)"></i>swivel</span>
-              <span><i style="background:var(--c-zt)"></i>top_z</span><span><i style="background:var(--c-ad)"></i>adapter</span>
-              <span><i style="background:var(--c-sample)"></i>sample</span><span><i style="background:var(--c-cor)"></i>COR</span>
-            </div>
-            <canvas id="cam"></canvas></div>
-          <div class="panel-dark"><span class="lbl">BEAM RAY TRACE · side view (vertical in µm, horizontal ±20 mm)</span><span class="lbl b" id="sideInfo" style="left:50%;transform:translateX(-50%)"></span><canvas id="side"></canvas></div>
-          <div class="panel-dark"><span class="lbl" id="plotTitle">SCAN · set up a scan in the controller and press Start</span><span class="lbl" id="cursor" style="left:auto;right:12px"></span><canvas id="plot"></canvas></div>
-          <div class="panel-dark"><span class="lbl">TOP VIEW · beam footprint on the sample at grazing angle α</span><span class="lbl b" id="footInfo" style="left:auto;right:12px"></span><canvas id="foot"></canvas></div>
+          </div>
+          <div class="panel-dark" id="footPanel" hidden><span class="lbl">TOP VIEW · beam footprint on the sample at grazing angle α</span><span class="lbl b" id="footInfo" style="left:auto;right:12px"></span><canvas id="foot"></canvas></div>
         </div>
 
         <aside class="mc" aria-label="Motion controller">
@@ -107,17 +148,16 @@
 
           <div class="sect">
             <div class="sect-t">Beam slit (300 mm before the COR)</div>
-            <div class="grid2"><span>Vertical gap</span><span><input class="sm" id="bs" type="number" min="5" max="400" step="5" value="50"> µm</span></div>
-            <div class="hintline">The unfocused beam is cut by this slit, so the gap sets the beam height. Use ≈ 50 µm for alignment. The flux scales with the gap.</div>
+            <div class="grid2"><span>Vertical gap</span><span><input class="sm" id="bs" type="number" min="0.005" max="5" step="any" value="2"> mm</span></div>
+            <div class="hintline">The gap is the height (width) of the beam, 2 mm by default. A narrow beam gives a sharper half-cut and a more sensitive swivel scan, but less flux. Try 0.05 mm for the final iterations.</div>
           </div>
 
           <div class="sect">
             <div class="sect-t">Detector</div>
             <div class="grid2">
-              <span>Photodiode</span><div class="pd" id="pd">–</div>
-              <span>Det. slit</span><select id="ds" title="Vertical gap of the slit in front of the photodiode, 500 mm after the COR"><option value="50">0.05 mm</option><option value="100" selected>0.10 mm</option><option value="500">0.50 mm</option><option value="10000">open (10 mm PD)</option></select>
+              <span>Det. slit</span><select id="ds" title="Vertical gap of the slit in front of the photodiode, 500 mm after the COR"><option value="50">0.05 mm</option><option value="100">0.10 mm</option><option value="500">0.50 mm</option><option value="10000" selected>open (10 mm PD)</option></select>
             </div>
-            <div class="hintline">A wide detector slit also collects the beam reflected off the sample, which skews the rocking curve.</div>
+            <div class="hintline">With the slit open the detector sees the whole beam. A wide detector slit also collects the beam reflected off the sample, which skews the rocking curve once the sample is on.</div>
           </div>
 
           <div class="sect">
@@ -130,7 +170,6 @@
             </div>
             <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
               <button class="go" id="start">▶ Start scan</button><button class="stop" id="abort" disabled>■ Abort</button>
-              <button id="toCursor" disabled title="Move the scanned axis to the point clicked on the plot">Move to cursor</button>
             </div>
             <div class="status" id="status">Idle</div>
           </div>
@@ -139,18 +178,19 @@
             <div class="sect-t">Procedure</div>
             <div class="phase-t">Phase 1 · adapter plate only</div>
             <ul class="steps-mini">
-              <li id="c1">Side camera, zoomed on the COR: move <b>top_z</b> until the adapter top passes through the COR crosshair. Check with Rock ±5°: the two outlines must cross on the crosshair</li>
-              <li id="c2">Find the beam and half-cut the adapter top with <b>z_bottom</b>. This puts the COR on the beam</li>
-              <li id="c3">Rock the <b>swivel</b> to level the adapter, then iterate the half-cut and rocking</li>
+              <li id="c0">The stages start at random positions: press <b>⌂ Home all</b> and wait until every axis reads zero. Scans are locked until then</li>
+              <li id="c1">Side camera, zoomed on the COR (⌖ COR): move <b>top_z</b> until the adapter top passes through the COR crosshair. Check with Rock ±5°: the two outlines must cross on the crosshair</li>
+              <li id="c2">Scan <b>z_bottom</b> to find the beam and half-cut the adapter top. This puts the COR on the beam</li>
+              <li id="c3">Scan the <b>swivel</b> and set it at the peak: the adapter top is then parallel to the (tilted) beam. Iterate the half-cut and the swivel scan, narrowing the slit</li>
             </ul>
             <div class="phase-t">Phase 2 · sample on the adapter</div>
             <ul class="steps-mini">
-              <li id="c4">Load the sample (unknown thickness and wedge)</li>
+              <li id="c4">Press <b>Place sample</b> in the camera view (unknown thickness and wedge)</li>
               <li id="c5">Half-cut with <b>top_z</b>, not z_bottom, so the COR stays on the beam</li>
               <li id="c6">Rock the <b>swivel</b> to the peak, then iterate the top_z half-cut and rocking</li>
             </ul>
             <div id="ok1"></div>
-            <div style="display:flex;gap:6px;margin-top:10px"><button class="go" id="loadBtn" disabled>Load sample</button><button id="newSetup">New setup</button></div>
+            <div style="display:flex;gap:6px;margin-top:10px"><button id="newSetup">New setup</button></div>
           </div>
 
           <div class="sect phase3" id="phase3" aria-disabled="true">
@@ -170,9 +210,9 @@
 
       <div class="card" style="margin-top:16px">
         <h3>What is modelled</h3>
-        <p><b>Stack (heights at all motors zero, from the floor).</b> z_bottom 0–80 mm: a scissor-jack lift, travel −10 … +15 mm. The swivel sits on it, 30 mm tall and 118 mm wide, with a concave arc across its full width; it tilts ±5° about a COR 90 mm above its top, at 200 mm. top_z (a smaller scissor-jack lift, ±5 mm) is mounted on the swivel and tilts with it; its carriage top is at 170 mm. The adapter plate is an inverted T, 30 mm tall, so its top sits on the COR at top_z = 0, except for an unknown machining offset of a few tenths of a mm. The beam is nominally at 200 mm, but its exact height is unknown to ±1.5 mm, and the swivel's zero is off level by an unknown amount. Every motor has soft limits (CW = +, CCW = −), its own speed and a home position.</p>
+        <p><b>Stack (heights at all motors zero, from the floor).</b> z_bottom 0–80 mm: a scissor-jack lift, travel −10 … +15 mm. The swivel sits on it, 30 mm tall and 118 mm wide, with a concave arc across its full width; it tilts ±5° about a COR 90 mm above its top, at 200 mm. top_z (a smaller scissor-jack lift, ±5 mm) is mounted on the swivel and tilts with it; its carriage top is at 170 mm. The adapter plate is an inverted T, 30 mm tall, so its top sits on the COR at top_z = 0, except for an unknown machining offset of a few tenths of a mm. The stage itself is perfectly straight (swivel at 0° is level). The beam is nominally at 200 mm, but its exact height is unknown to ±1.5 mm, and it is tilted by an unknown angle of up to 0.3°, which is why the swivel has to be scanned. At the start every motor is at a random position and must be homed. Every motor has soft limits (CW = +, CCW = −), its own speed and a home position.</p>
         <p><b>Why two phases.</b> For a surface a distance <i>d</i> from the COR, the height where it meets the beam is <i>z<sub>COR</sub> + d / cos φ</i>, where φ is the tilt, so <i>d</i> barely shows in the beam scans. It is set with the side camera, whose crosshair marks the calibrated COR. Once the adapter top is on the COR and half-cut, the COR is on the beam. A sample loaded later is half-cut with top_z, which moves its surface back onto the COR without moving the COR off the beam.</p>
-        <p><b>Beam (ray-traced).</b> The unfocused beam (σ ≈ 1 mm) is cut by a slit 300 mm upstream, and 481 parallel rays fill the opening. Each ray is traced against every part of the stack. The adapter is machined metal and absorbs. The sample is Si: a ray hitting its top surface is reflected at 2φ with the Fresnel reflectivity at 10 keV (δ = 4.9×10⁻⁶, β = 7.4×10⁻⁸, θc ≈ 0.18°). Rays end at a detector slit 500 mm downstream. The photodiode reads dark + G·(transmitted fraction) in arbitrary units, with about 0.4 % noise. Slit diffraction, divergence and refraction of transmitted rays are ignored. <b>Scans</b> step, wait for the move, dwell, read, then return to the start position.</p>
+        <p><b>Beam (ray-traced).</b> The unfocused beam (σ ≈ 1 mm, tilted by an unknown small angle) is cut by a slit 300 mm upstream, and 481 parallel rays fill the opening (2 mm by default). Each ray is traced against every part of the stack. The adapter is machined metal and absorbs. The sample is Si: a ray hitting its top surface is reflected at 2φ with the Fresnel reflectivity at 10 keV (δ = 4.9×10⁻⁶, β = 7.4×10⁻⁸, θc ≈ 0.18°). The rays are drawn in the camera view (zoom in to see them), and those that miss the detector slit are dimmed. Rays end at a detector slit 500 mm downstream. The photodiode reads dark + G·(transmitted fraction) in arbitrary units, with about 0.4 % noise. Slit diffraction, divergence and refraction of transmitted rays are ignored. <b>Scans</b> step, wait for the move, dwell and read; the stage then stays at the last scan point, as on the real controller.</p>
       </div>
     </div>
   </section>
@@ -201,7 +241,7 @@ const L_S = LAY.bs.sampleL;
 const SIGMA0 = 1000, X_DET = 500000;
 const DELTA = 4.9e-6, BETA = 7.4e-8, DARK = 150, NR = 481;
 const D_TOL = 25;               // µm, required |surface − COR|
-let slitGap = 50;
+let slitGap = 2000;      // µm (the slit is entered in mm)
 function rays(gap = slitGap) {
   const out = [], dy = gap / (NR - 1);
   for (let i = 0; i < NR; i++) { const y = -gap / 2 + i * dy; out.push([y, Math.exp(-y * y / (2 * SIGMA0 * SIGMA0)) * dy / 100]); }
@@ -229,7 +269,7 @@ const sg = () => (Math.random() < 0.5 ? -1 : 1);
 function newTruth() {
   truth = {
     beamErr: rnd(1.5),                         // mm, true beam height − nominal 200 mm
-    thp: rnd(0.3),                             // deg, swivel zero off level
+    bt: sg() * (0.05 + Math.random() * 0.25),  // deg, the incoming beam is tilted; the stage is straight
     adOff: sg() * (0.25 + Math.random() * 0.6) // mm, adapter thicker/thinner than drawn
   };
   G = 7.5e4 + Math.random() * 2e4;
@@ -254,7 +294,7 @@ function jack(S, floorTop, top0, z) {
 // All parts in lab coordinates (mm, z from the floor, x along the beam).
 function geom(zb = M.zb.pos, th = M.pitch.pos, zt = M.zt.pos) {
   const cor = COR0 + zb, zbeam = LAY.bs.beamZ + truth.beamErr;
-  const a = (th - truth.thp) * DEG, c = Math.cos(a), s = Math.sin(a);
+  const a = th * DEG, c = Math.cos(a), s = Math.sin(a);
   const up = ([x, z]) => [x, z + zb];
   const rot = ([x, z]) => { const dz = z - COR0; return [x * c - dz * s, x * s + dz * c + cor]; };
   const ztf = ([x, z]) => rot([x, z + zt]);
@@ -278,21 +318,24 @@ function geom(zb = M.zb.pos, th = M.pitch.pos, zt = M.zt.pos) {
   const A = LAY.ad, fTop = ZT_TOP0 + A.flangeT + truth.adOff, aTop = fTop + A.stemH;
   add('adFlange', rect(-A.flangeW / 2, A.flangeW / 2, ZT_TOP0, fTop).map(ztf), 'ad', 0.85);
   add('adStem', rect(-A.stemW / 2, A.stemW / 2, fTop, aTop).map(ztf), 'ad', 1);
-  let ref, tilt = a;
+  let ref, tilt = a - truth.bt * DEG;                                  // surface angle relative to the beam
   if (sample) {
     const tw = Math.tan(sample.ws * DEG), x0 = sample.xs;
     const S = [[x0 - L_S / 2, aTop + sample.t + (L_S / 2) * tw], [x0 + L_S / 2, aTop + sample.t - (L_S / 2) * tw], [x0 + L_S / 2, aTop], [x0 - L_S / 2, aTop]].map(ztf);
     add('sample', S, 'sample', 1, { mirror: true });
-    ref = [S[0], S[1]]; tilt = a - sample.ws * DEG;
+    ref = [S[0], S[1]]; tilt = a - (truth.bt + sample.ws) * DEG;
   } else {
     ref = [[-A.stemW / 2, aTop], [A.stemW / 2, aTop]].map(ztf);
   }
   const [P, Q] = ref, ul = Math.hypot(Q[0] - P[0], Q[1] - P[1]), ux = (Q[0] - P[0]) / ul, uy = (Q[1] - P[1]) / ul;
   const d = (P[0] - 0) * -uy + (P[1] - cor) * ux;                    // signed distance surface − COR (mm)
-  return { parts, cor, zbeam, ref, tilt, d, rot, ztf, a };
+  // beam frame (mm): u along the tilted beam, v across it, both measured from the beam axis at x = 0
+  const bb = truth.bt * DEG, cb = Math.cos(bb), sb = Math.sin(bb);
+  const toBeam = ([x, z]) => [x * cb + (z - zbeam) * sb, -x * sb + (z - zbeam) * cb];
+  return { parts, cor, zbeam, ref, refB: ref.map(toBeam), toBeam, tilt, d, rot, ztf, a };
 }
 // height of the reference surface where it meets the beam axis (x = 0), relative to the beam centre, in µm
-function beamHeight(g = geom()) { const [P, Q] = g.ref; return (P[1] + (0 - P[0]) * (Q[1] - P[1]) / (Q[0] - P[0]) - g.zbeam) * 1000; }
+function beamHeight(g = geom()) { const [P, Q] = g.refB; return (P[1] + (0 - P[0]) * (Q[1] - P[1]) / (Q[0] - P[0])) * 1000; }
 // parts near the beam, converted to µm relative to the beam centre, for the ray trace
 function traceSet(g) {
   const out = [];
@@ -300,7 +343,7 @@ function traceSet(g) {
     if (q.behind) continue;
     const zs = q.pts.map((p) => p[1]);
     if (Math.max(...zs) < g.zbeam - 2 || Math.min(...zs) > g.zbeam + 2) continue;
-    out.push({ key, mirror: !!q.mirror, pts: q.pts.map(([x, z]) => [x * 1000, (z - g.zbeam) * 1000]) });
+    out.push({ key, mirror: !!q.mirror, pts: q.pts.map((p) => g.toBeam(p).map((v) => v * 1000)) });
   }
   return out;
 }
@@ -357,27 +400,28 @@ $('motors').addEventListener('click', (e) => {
   if (busy) { note(k, 'Busy: a scan or rock is running', true); return; }
   if (act === 'abs') { const v = parseFloat($('abs-' + k).value); moveTo(k, v, `Absolute move to ${v} ${m.unit}`); }
   if (act === 'rm' || act === 'rp') { const d = Math.abs(parseFloat($('rel-' + k).value) || 0) * (act === 'rp' ? 1 : -1); moveTo(k, m.target + d, `Relative move ${d >= 0 ? '+' : ''}${d} ${m.unit}`); }
-  if (act === 'home') moveTo(k, m.home, `Homing to ${m.home} ${m.unit}`);
+  if (act === 'home') { moveTo(k, m.home, `Homing to ${m.home} ${m.unit}`); $('abs-' + k).value = m.home; }
 });
 $('motors').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id?.startsWith('abs-')) e.target.nextElementSibling.click(); });
-$('homeAll').onclick = () => { if (busy) return; for (const k of Object.keys(M)) moveTo(k, M[k].home, 'Homing'); };
+$('homeAll').onclick = () => { if (busy) return; for (const k of Object.keys(M)) { moveTo(k, M[k].home, 'Homing'); $('abs-' + k).value = M[k].home; } };
 $('stopAll').onclick = () => { abortFlag = true; for (const m of Object.values(M)) m.target = m.pos; };
 
 /* ================= scans (relative, step and dwell) ================= */
-let busy = false, abortFlag = false, scan = null, cursorX = null, nScans = 0, phase = 1, warned = false;
+let busy = false, abortFlag = false, scan = null, cursorX = null, nScans = 0, phase = 1, warned = false, homed = false;
 const SCAN_DEFAULTS = { zb: [-2.5, 2.5, 101], pitch: [-0.5, 0.5, 41], zt: [-3, 1, 81] };
 function setScanDefaults() { const k = $('sAxis').value, [a, b, n] = SCAN_DEFAULTS[k]; $('sFrom').value = a; $('sTo').value = b; $('sN').value = n; $('sUnit').textContent = M[k].unit; }
 $('sAxis').addEventListener('change', setScanDefaults); setScanDefaults();
 function setBusy(b) { busy = b; $('start').disabled = b; $('rockBtn').disabled = b; $('abort').disabled = !b; }
 $('start').onclick = async () => {
   if (busy || moving()) return;
+  if (!homed) { $('status').textContent = 'Home all axes first (⌂ Home all), then scan.'; return; }
   const k = $('sAxis').value, m = M[k], c = m.pos;
   const a = parseFloat($('sFrom').value), b = parseFloat($('sTo').value), n = Math.max(5, Math.min(201, parseInt($('sN').value) || 41));
   if (isNaN(a) || isNaN(b) || a === b) { $('status').textContent = 'Set a valid scan range'; return; }
   if (c + Math.min(a, b) < m.lo - EPS || c + Math.max(a, b) > m.hi + EPS) note(k, `Scan reaches past a soft limit; points beyond ${m.lo} … ${m.hi} ${m.unit} stop at the limit`, true);
   const dwell = Math.max(0.01, parseFloat($('sDwell').value) || 0.05);
-  scan = { k, xs: [], ys: [], from: Math.max(m.lo, c + Math.min(a, b)), to: Math.min(m.hi, c + Math.max(a, b)) }; cursorX = null; abortFlag = false; nScans++; setBusy(true);
-  $('toCursor').disabled = true; $('cursor').textContent = '';
+  plotView = null; scan = { k, xs: [], ys: [], from: Math.max(m.lo, c + Math.min(a, b)), to: Math.min(m.hi, c + Math.max(a, b)) }; cursorX = null; abortFlag = false; nScans++; setBusy(true);
+  $('toCursor').disabled = true; $('cursor').textContent = 'Click the graph to place the cursor';
   $('plotTitle').textContent = `#${nScans} dscan ${m.name} ${a} ${b} ${n - 1} ${dwell}`;
   for (let i = 0; i < n && !abortFlag; i++) {
     const x = c + a + (b - a) * i / (n - 1);
@@ -387,10 +431,12 @@ $('start').onclick = async () => {
     await sleep(dwell * 1000);
     scan.xs.push(m.pos); scan.ys.push(readPD());
   }
-  const msg = abortFlag ? `Aborted after ${scan.xs.length} points; ${m.name} returned to ${c.toFixed(m.dp)} ${m.unit}.` : `Scan done (${scan.xs.length} points), returned to start. Click the plot, then "Move to cursor".`;
-  $('status').textContent = `Returning ${m.name} to start position…`;
-  abortFlag = false; await moveTo(k, c);
-  $('status').textContent = msg; setBusy(false);
+  // like the real controller, the stage stays where the scan stopped
+  const aborted = abortFlag; abortFlag = false;
+  $('abs-' + k).value = m.pos.toFixed(m.dp);
+  $('status').textContent = aborted ? `Aborted after ${scan.xs.length} points; ${m.name} stays at ${m.pos.toFixed(m.dp)} ${m.unit}.`
+    : `Scan done (${scan.xs.length} points); ${m.name} stays at the last point, ${m.pos.toFixed(m.dp)} ${m.unit}. Click or drag the cursor on the graph, then Move stage to cursor.`;
+  setBusy(false);
 };
 $('abort').onclick = () => { abortFlag = true; };
 $('toCursor').onclick = async () => {
@@ -404,7 +450,7 @@ $('toCursor').onclick = async () => {
 };
 
 /* ================= side camera ================= */
-let ghosts = [], zoom = 1, showLabels = true, showScales = true;
+let ghosts = [], showLabels = true, showScales = true, pdVal = 0;
 const ROCK = Math.min(5, M.pitch.hi, -M.pitch.lo);
 $('rockBtn').textContent = `Rock ±${ROCK}°`;
 $('rockBtn').onclick = async () => {
@@ -421,14 +467,45 @@ $('rockBtn').onclick = async () => {
   setBusy(false); if (phase === 1) $('c1').classList.add('done');
 };
 $('clrBtn').onclick = () => { ghosts = []; };
-const ZOOMS = [[1, 'Whole stack'], [10, 'Zoom ×10'], [100, 'Zoom ×100']];
-$('zoomBtn').onclick = () => { const i = (ZOOMS.findIndex((z) => z[0] === zoom) + 1) % ZOOMS.length; zoom = ZOOMS[i][0]; $('zoomBtn').textContent = ZOOMS[i][1]; $('zoomBtn').classList.toggle('on', zoom > 1); };
+/* ---- camera view: free zoom at the cursor, pan by dragging ---- */
+const camEl = $('cam');
+let view = null, autoFit = true, fitS = 1, corLevel = 0;
+const niceStep = (v) => { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; };
+function fitView(W, H) {
+  // stage labels (about 80 px) on the left of the stage, the photodiode pole (about 60 px) on its right
+  const sc = Math.max(0.4, Math.min((H - 30) / 250, (W - 142) / 160)), slack = Math.max(0, (W - 142 - 160 * sc) / 2), x0 = 80 + slack + 80 * sc;
+  fitS = sc; view = { s: sc, cx: (W / 2 - x0) / sc, cz: 112 };
+}
+function zoomAt(px, py, f) {
+  if (!view) return; autoFit = false;
+  const W = camEl.clientWidth, H = camEl.clientHeight, s0 = view.s;
+  const x = view.cx + (px - W / 2) / s0, z = view.cz - (py - H / 2 - 4) / s0;
+  view.s = Math.min(40000, Math.max(fitS * 0.5, s0 * f));
+  view.cx = x - (px - W / 2) / view.s; view.cz = z + (py - H / 2 - 4) / view.s;
+}
+camEl.addEventListener('wheel', (e) => { e.preventDefault(); const r = camEl.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018))); }, { passive: false });
+let dragPt = null;
+camEl.addEventListener('pointerdown', (e) => { dragPt = [e.clientX, e.clientY]; camEl.setPointerCapture(e.pointerId); camEl.classList.add('drag'); });
+camEl.addEventListener('pointermove', (e) => {
+  if (!dragPt || !view) return; autoFit = false;
+  view.cx -= (e.clientX - dragPt[0]) / view.s; view.cz += (e.clientY - dragPt[1]) / view.s; dragPt = [e.clientX, e.clientY];
+});
+const endDrag = () => { dragPt = null; camEl.classList.remove('drag'); };
+camEl.addEventListener('pointerup', endDrag); camEl.addEventListener('pointercancel', endDrag);
+const refit = () => { autoFit = true; corLevel = 0; };
+camEl.addEventListener('dblclick', refit); $('fitBtn').onclick = refit;
+$('zinBtn').onclick = () => zoomAt(camEl.clientWidth / 2, camEl.clientHeight / 2, 1.6);
+$('zoutBtn').onclick = () => zoomAt(camEl.clientWidth / 2, camEl.clientHeight / 2, 1 / 1.6);
+$('corBtn').onclick = () => {          // centre on the COR; each click zooms in further: 20 mm, 2 mm, 0.2 mm field
+  if (!view) return; autoFit = false; const H = camEl.clientHeight, field = [20, 2, 0.2][corLevel % 3]; corLevel++;
+  view.s = (H - 30) / field; view.cx = 0; view.cz = geom().cor;
+};
 $('lblBtn').onclick = (e) => { showLabels = !showLabels; e.currentTarget.classList.toggle('on', showLabels); };
 $('sclBtn').onclick = (e) => { showScales = !showScales; e.currentTarget.classList.toggle('on', showScales); };
 
 function fit(c) {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;
-  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
 }
 const GREEN = '#afd136', BLUE = '#47a2da', DIM = 'rgba(255,255,255,.55)', ORANGE = '#ff9a3c';
@@ -464,21 +541,56 @@ function drawScales(g, G0, X, Y) {
     const lim = Math.abs(v - M.pitch.lo) < 1e-9 || Math.abs(v - M.pitch.hi) < 1e-9, len = v % 5 === 0 || lim ? 4 : 2.5;
     tick(at(v, R + 0.8), at(v, R + 0.8 + len), lim);
   }
-  const pa = M.pitch.pos - truth.thp;                          // the pointer is on the cradle, which carries the zero error
+  const pa = M.pitch.pos;
   tri([at(pa, R + 0.4), at(pa - 0.9, R - 3), at(pa + 0.9, R - 3)]);
+}
+// beam rays in the camera view: yellow in the beam, red where absorbed, cyan after the sample mirror;
+// rays that miss the detector slit are dimmed
+function drawBeam(g, G0, X, Y, s, xL, xR) {
+  const set = traceSet(G0), bb = truth.bt * DEG, cb = Math.cos(bb), sb = Math.sin(bb);
+  const pt = (u, v) => [X(u * cb - v * sb), Y(G0.zbeam + u * sb + v * cb)];
+  const gapMm = slitGap / 1000, n = Math.max(7, Math.min(61, Math.round(gapMm * s / 3) | 1));
+  const dsHalf = +$('ds').value / 2, u0 = xL - 10, u1 = xR + 10;
+  const seg = (a, b, col) => { g.strokeStyle = col; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); };
+  g.lineWidth = 1.3;
+  for (let k = 0; k < n; k++) {
+    const y = -slitGap / 2 + slitGap * k / (n - 1), v = y / 1000, r = trace(y, G0, set);
+    const acc = r.kind !== 'abs' && Math.abs(r.yDet) <= dsHalf, w = Math.exp(-y * y / (2 * SIGMA0 * SIGMA0)), al = 0.1 + 0.85 * w;   // Gaussian intensity
+    if (r.kind === 'pass') { seg(pt(u0, v), pt(u1, v), `rgba(229,229,77,${acc ? al : al * 0.35})`); continue; }
+    const uh = Math.max(u0, Math.min(u1, r.xHit / 1000));
+    seg(pt(u0, v), pt(uh, v), `rgba(229,229,77,${al})`);
+    if (r.kind === 'abs') { const [hx, hy] = pt(uh, v); g.fillStyle = '#ff6b7a'; g.fillRect(hx - 1.5, hy - 1.5, 3, 3); continue; }
+    seg(pt(uh, v), pt(u1, v + Math.tan(2 * r.a) * (u1 - uh)), `rgba(90,209,255,${(acc ? 0.85 : 0.25) * Math.max(0.2, r.R) * (0.25 + 0.75 * w)})`);
+  }
+}
+// photodiode on a pole to the right of the stage, with its reading
+function drawDetector(g, G0, W, H, X, Y, s, cx) {
+  const hx = W - 30, xlab = cx + (hx - W / 2) / s, frac = transmitted(G0) / openFrac();
+  const by = Math.max(70, Math.min(H - 40, Y(G0.zbeam + Math.tan(truth.bt * DEG) * xlab)));
+  const hh = Math.max(16, Math.min(90, +$('ds').value / 1000 * s));
+  g.fillStyle = '#4a586d'; g.fillRect(hx - 3, by + hh / 2, 6, H - by - hh / 2);
+  g.fillStyle = '#2a3b57'; g.fillRect(hx - 9, by - hh / 2, 18, hh); g.strokeStyle = BLUE; g.lineWidth = 1.2; g.strokeRect(hx - 9, by - hh / 2, 18, hh);
+  g.fillStyle = `rgba(175,209,54,${0.18 + 0.72 * Math.min(1, frac)})`; g.fillRect(hx - 6, by - hh / 2 + 3, 12, hh - 6);
+  g.font = '11px "JetBrains Mono", monospace';
+  const t1 = `${Math.round(pdVal).toLocaleString()} a.u.`, t2 = `${(frac * 100).toFixed(1)} % of beam`, bw = Math.max(g.measureText(t1).width, g.measureText(t2).width) + 14, bx = W - 8 - bw, by0 = by - hh / 2 - 46;
+  g.fillStyle = 'rgba(5,11,22,.88)'; g.fillRect(bx, by0, bw, 38); g.strokeStyle = '#1d3458'; g.lineWidth = 1; g.strokeRect(bx, by0, bw, 38);
+  g.fillStyle = DIM; g.textAlign = 'right'; g.fillText('PHOTODIODE', W - 15, by0 + 12);
+  g.fillStyle = GREEN; g.font = '13px "JetBrains Mono", monospace'; g.fillText(t1, W - 15, by0 + 26); g.fillStyle = DIM; g.font = '10px "JetBrains Mono", monospace'; g.fillText(t2, W - 15, by0 + 36); g.textAlign = 'left';
 }
 function drawCam() {
   const [g, W, H] = fit($('cam'));
   const G0 = geom();
-  const fieldH = zoom === 1 ? 250 : 250 / zoom, s = (H - 30) / fieldH;
-  const cz = zoom === 1 ? 112 : G0.cor, cx = zoom === 1 ? 10 : 0;
+  if (autoFit || !view) fitView(W, H);
+  const { s, cx, cz } = view;
   const X = (x) => W / 2 + (x - cx) * s, Y = (z) => H / 2 + 4 - (z - cz) * s;
-  // grid and z ruler
-  g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 1;
-  const step = zoom === 1 ? 10 : zoom === 10 ? 1 : 0.1;
-  for (let z = Math.floor((cz - fieldH) / step) * step; z < cz + fieldH; z += step) { g.beginPath(); g.moveTo(0, Y(z)); g.lineTo(W, Y(z)); g.stroke(); }
+  const xL = cx - W / 2 / s, xR = cx + W / 2 / s, zT = cz + (H / 2 + 4) / s, zB = cz - (H / 2 - 4) / s;
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  // adaptive grid
+  const step = niceStep(45 / s); g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 1;
+  for (let z = Math.floor(zB / step) * step; z < zT; z += step) { g.beginPath(); g.moveTo(0, Y(z)); g.lineTo(W, Y(z)); g.stroke(); }
+  for (let x = Math.floor(xL / step) * step; x < xR; x += step) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); }
   drawParts(g, G0.parts, X, Y);
-  if (showScales && zoom === 1) drawScales(g, G0, X, Y);
+  if (showScales && s < 8) drawScales(g, G0, X, Y);
   // reference surface
   g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(G0.ref[0][0]), Y(G0.ref[0][1])); g.lineTo(X(G0.ref[1][0]), Y(G0.ref[1][1])); g.stroke();
   // rock outlines
@@ -488,114 +600,144 @@ function drawCam() {
     g.setLineDash([]); const [a0, a1] = gh.ref;
     const ext = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];          // extend the surface line so the crossing shows
     const e0 = ext(a0, a1, -2), e1 = ext(a0, a1, 3); g.beginPath(); g.moveTo(X(e0[0]), Y(e0[1])); g.lineTo(X(e1[0]), Y(e1[1])); g.stroke();
-    g.fillStyle = g.strokeStyle; g.font = '11px "JetBrains Mono", monospace'; g.fillText(`${gh.s > 0 ? '+' : '−'}${Math.abs(gh.s)}°`, W - 44, gh.s > 0 ? 50 : 66);
+    g.fillStyle = g.strokeStyle; g.font = '11px "JetBrains Mono", monospace'; g.fillText(`${gh.s > 0 ? '+' : '−'}${Math.abs(gh.s)}°`, 12, gh.s > 0 ? 24 : 40);
   });
-  // beam: visible on the fluorescent screen only to about 1 mm, so drawn in the overview only
-  g.font = '11px "JetBrains Mono", monospace';
-  if (zoom === 1) { const by = Y(G0.zbeam); g.strokeStyle = 'rgba(229,229,77,.85)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, by); g.lineTo(W, by); g.stroke(); if (showLabels) { g.fillStyle = cssv('--c-beam'); g.fillText('X-ray beam →', 10, by - 5); } }
+  drawBeam(g, G0, X, Y, s, xL, xR);
+  // Gaussian beam profile at the left edge: the slit passes the filled part
+  { const cb = Math.cos(truth.bt * DEG), yc = Y(G0.zbeam + xL * Math.tan(truth.bt * DEG)), sm = SIGMA0 / 1000, half = slitGap / 2000;
+    if (sm * s >= 3) {
+      const px = (v) => [10 + 46 * Math.exp(-v * v / (2 * sm * sm)), yc - v * cb * s];
+      g.beginPath(); g.moveTo(10, yc + half * s);
+      for (let k = -20; k <= 20; k++) { const v = Math.max(-half, Math.min(half, k / 20 * half)); const [x, y] = px(v); g.lineTo(x, y); }
+      g.lineTo(10, yc - half * s); g.closePath(); g.fillStyle = 'rgba(229,229,77,.32)'; g.fill();
+      g.beginPath(); for (let k = -30; k <= 30; k++) { const [x, y] = px(k / 10 * sm); k === -30 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.stroke();
+      if (showLabels) { g.fillStyle = DIM; g.font = '10px "JetBrains Mono", monospace'; g.fillText('Gaussian, σ = 1 mm', 10, yc - 3 * sm * s - 6); }
+    } }
   // COR crosshair (calibrated, follows the z_bottom encoder)
+  g.font = '11px "JetBrains Mono", monospace';
   const ox = X(0), oy = Y(G0.cor);
   g.strokeStyle = cssv('--c-cor'); g.lineWidth = 1.2; g.beginPath(); g.moveTo(ox - 16, oy); g.lineTo(ox + 16, oy); g.moveTo(ox, oy - 16); g.lineTo(ox, oy + 16); g.stroke();
   g.beginPath(); g.arc(ox, oy, 6, 0, 7); g.stroke();
   if (showLabels) {
     g.fillStyle = cssv('--c-cor'); g.fillText('COR', ox + 10, oy - 9);
-    if (zoom === 1) {
-      const lab = (txt, col, z) => { g.fillStyle = cssv('--c-' + col); g.fillText(txt, X(LAY.zb.W / 2 + 14), Y(z) + 4); };
+    if (s < 8) {
+      const lab = (txt, col, z) => { g.fillStyle = cssv('--c-' + col); g.textAlign = 'right'; g.fillText(txt, X(-LAY.zb.W / 2) - 8, Y(z) + 4); g.textAlign = 'left'; };
       lab('adapter', 'ad', ZT_TOP0 + AD_H / 2 + M.zb.pos + M.zt.pos); lab('top_z', 'zt', SW_TOP + LAY.zt.H / 2 + M.zb.pos);
       lab(`swivel ±${M.pitch.hi}°`, 'sw', SW_BOT + SW_H / 2 + M.zb.pos); lab('z_bottom', 'zb', LAY.zb.H / 2);
-    } else {
-      const bar = zoom === 10 ? 2 : 0.2; g.fillStyle = '#fff'; g.fillRect(W - 20 - bar * s, H - 34, bar * s, 3); g.fillText(bar >= 1 ? `${bar} mm` : `${bar * 1000} µm`, W - 20 - bar * s, H - 40);
     }
+    const tb = Math.tan(truth.bt * DEG), ly = Math.max(14, Math.min(H - 14, Y(G0.zbeam + xL * tb) - slitGap / 2000 * s - 7));
+    g.fillStyle = cssv('--c-beam'); g.fillText('X-ray beam →', SIGMA0 / 1000 * s >= 3 ? 70 : 12, ly);
   }
-  $('camScale').textContent = zoom === 1 ? 'whole stack' : `COR · ${(1000 / s).toFixed(1)} µm/px`;
-}
-
-/* ---- beam ray trace ---- */
-function drawSide() {
-  const [g, W, H] = fit($('side'));
-  const G0 = geom(), set = traceSet(G0), XW = 20000, YW = Math.max(60, slitGap * 0.8), xr = W - 150, xl = 70;
-  const X = (x) => xl + (x + XW) / (2 * XW) * (xr - xl), Y = (y) => H / 2 + 6 - y / YW * (H / 2 - 30);
-  const dsHalf = +$('ds').value / 2, gt = Y(slitGap / 2), gb = Y(-slitGap / 2);
-  g.fillStyle = 'rgba(175,209,54,.10)'; g.fillRect(0, 8, 16, H - 16);
-  g.fillStyle = '#5b6b82'; if (gt > 10) g.fillRect(16, 8, 6, gt - 8); if (gb < H - 10) g.fillRect(16, gb, 6, H - 8 - gb);
-  g.strokeStyle = DIM; g.lineWidth = 1; g.beginPath(); g.moveTo(36, 30); g.lineTo(46, H - 30); g.moveTo(42, 30); g.lineTo(52, H - 30); g.stroke();
-  g.save(); g.beginPath(); g.rect(xl, 0, xr - xl, H); g.clip();
-  for (const q of set) { const col = cssv('--c-' + G0.parts[q.key].col); g.fillStyle = shade(col, G0.parts[q.key].shade); g.beginPath(); q.pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.closePath(); g.fill(); }
-  const rp = G0.ref.map(([x, z]) => [x * 1000, (z - G0.zbeam) * 1000]);
-  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(rp[0][0]), Y(rp[0][1])); g.lineTo(X(rp[1][0]), Y(rp[1][1])); g.stroke();
-  const hits = [];
-  for (let k = 0; k <= 40; k++) {
-    const y = -slitGap / 2 + slitGap * k / 40, r = trace(y, G0, set);
-    g.lineWidth = 1.1; g.strokeStyle = 'rgba(175,209,54,.75)'; g.beginPath(); g.moveTo(xl, Y(y));
-    if (r.kind === 'pass') { g.lineTo(xr, Y(y)); g.stroke(); hits.push([r.yDet, 1, false]); continue; }
-    g.lineTo(X(r.xHit), Y(y)); g.stroke();
-    if (r.kind === 'abs') { g.fillStyle = '#ff6b7a'; g.fillRect(X(r.xHit) - 1.5, Y(y) - 1.5, 3, 3); continue; }
-    const yEnd = y + Math.tan(2 * r.a) * (XW - r.xHit);
-    g.strokeStyle = `rgba(90,209,255,${0.75 * Math.max(0.15, r.R)})`; g.beginPath(); g.moveTo(X(r.xHit), Y(y)); g.lineTo(xr, Y(yEnd)); g.stroke();
-    hits.push([r.yDet, r.R, true]);
-  }
+  // scale bar
+  const bar = niceStep(90 / s); g.fillStyle = '#fff'; g.fillRect(12, H - 44, bar * s, 3); g.fillText(bar >= 1 ? `${bar} mm` : `${+(bar * 1000).toPrecision(2)} µm`, 12, H - 50);
+  drawDetector(g, G0, W, H, X, Y, s, cx);
   g.restore();
-  g.strokeStyle = DIM; g.lineWidth = 1; g.beginPath(); g.moveTo(xr + 8, 30); g.lineTo(xr + 18, H - 30); g.moveTo(xr + 14, 30); g.lineTo(xr + 24, H - 30); g.stroke();
-  const sx = W - 70, top = Y(dsHalf), bot = Y(-dsHalf);
-  g.fillStyle = '#5b6b82'; if (top > 14) g.fillRect(sx, 8, 6, top - 8); if (bot < H - 8) g.fillRect(sx, bot, 6, H - 8 - bot);
-  g.fillStyle = '#2a3b57'; g.fillRect(sx + 20, 14, 26, H - 28);
-  hits.forEach(([yd, R, refl]) => {
-    const ok = Math.abs(yd) <= dsHalf, yy = Math.max(10, Math.min(H - 10, Y(yd)));
-    g.fillStyle = refl ? `rgba(90,209,255,${Math.max(0.2, R)})` : 'rgba(175,209,54,.8)';
-    g.fillRect(ok ? sx + 22 : sx - 12, yy - 1, ok ? 22 : 8, 2);
-  });
-  g.fillStyle = DIM; g.font = '11px "JetBrains Mono", monospace';
-  g.fillText('slit', 4, H - 4); g.fillText('300 mm', 30, 40); g.fillText('slit', sx - 6, H - 4); g.fillText('500 mm', xr + 4, 40); g.fillText('PD', sx + 24, H - 4);
-  const [pa, pb] = rp;
-  if (Math.min(pa[1], pb[1]) > YW * 1.2) { g.fillStyle = ORANGE; g.fillText('↑ surface above the view: beam hits the stack below it', xl + 20, 40); }
-  else if (Math.max(pa[1], pb[1]) < -YW * 1.2) { g.fillStyle = ORANGE; g.fillText('↓ surface below the view', (xl + xr) / 2 - 80, H - 26); }
-  $('sideInfo').textContent = `${(transmitted(G0) / openFrac() * 100).toFixed(1)} % of the slit beam reaches the PD`;
+  const z = s / fitS;
+  $('camScale').textContent = z < 1.05 ? 'whole stack' : `×${z < 10 ? z.toFixed(1) : z.toFixed(0)} · ${(1000 / s).toFixed(1)} µm/px`;
 }
 
-/* ---- scan plot ---- */
-let plotMap = null;
+/* ---- scan plot: drag a box to zoom, wheel to zoom in x, shift-drag to pan, drag the orange cursor ---- */
+let plotMap = null, plotView = null, plotBox = null;
+const plotEl = $('plot'), PAD = { l: 64, r: 16, t: 34, b: 34 };
+function niceTicks(a, b, n) {
+  const step = niceStep((b - a) / n), out = [];
+  for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9; v += step) out.push(+v.toPrecision(12));
+  return { out, step };
+}
+function fmtY(v, step) {
+  const unit = Math.abs(v) >= 1e6 || step >= 1e6 ? 1e6 : Math.abs(v) >= 1000 || step >= 1000 ? 1e3 : 1, sfx = unit === 1e6 ? 'M' : unit === 1e3 ? 'k' : '';
+  return (v / unit).toFixed(Math.max(0, Math.ceil(-Math.log10(step / unit) - 1e-9))) + sfx;
+}
 function drawPlot() {
-  const [g, W, H] = fit($('plot'));
-  const pad = { l: 64, r: 16, t: 50, b: 34 };
+  const [g, W, H] = fit(plotEl), pad = PAD;
   g.font = '11px "JetBrains Mono", monospace';
-  if (!scan) { g.fillStyle = DIM; g.textAlign = 'center'; g.fillText('No scan yet: put the adapter top on the COR with the camera first', W / 2, H / 2); g.textAlign = 'left'; plotMap = null; return; }
-  const m = M[scan.k], x0 = Math.min(scan.from, scan.to), x1 = Math.max(scan.from, scan.to);
-  const yMax = Math.max(G * openFrac() + DARK, ...scan.ys) * 1.05;
-  const X = (v) => pad.l + (v - x0) / (x1 - x0) * (W - pad.l - pad.r), Y = (v) => H - pad.b - v / yMax * (H - pad.t - pad.b);
-  plotMap = { x0, x1, pad, W };
+  if (!scan) { g.fillStyle = DIM; g.textAlign = 'center'; g.fillText('No scan yet: home all axes, then scan z_bottom', W / 2, H / 2); g.textAlign = 'left'; plotMap = null; return; }
+  const m = M[scan.k], bx0 = Math.min(scan.from, scan.to), bx1 = Math.max(scan.from, scan.to);
+  const yAuto = Math.max(G * openFrac() + DARK, ...scan.ys) * 1.05;
+  const v = plotView || { x0: bx0, x1: bx1, y0: 0, y1: yAuto };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = (a) => pad.l + (a - v.x0) / (v.x1 - v.x0) * pw, Y = (a) => H - pad.b - (a - v.y0) / (v.y1 - v.y0) * ph;
+  plotMap = { x0: v.x0, x1: v.x1, y0: v.y0, y1: v.y1, pad, W, H, bx0, bx1 };
+  const xt = niceTicks(v.x0, v.x1, 4), yt = niceTicks(v.y0, v.y1, 4), xd = Math.max(0, Math.ceil(-Math.log10(xt.step) - 1e-9));
   g.strokeStyle = 'rgba(255,255,255,.1)'; g.fillStyle = DIM; g.lineWidth = 1; g.textAlign = 'right';
-  for (let k = 0; k <= 4; k++) { const v = yMax * k / 4, y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.fillText(v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v.toFixed(0), pad.l - 6, y + 4); }
+  for (const t of yt.out) { const y = Y(t); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.fillText(fmtY(t, yt.step), pad.l - 6, y + 4); }
   g.textAlign = 'center';
-  for (let k = 0; k <= 4; k++) { const v = x0 + k * (x1 - x0) / 4; g.fillText(v.toFixed(m.dp - 1), X(v), H - 12); }
+  for (const t of xt.out) { g.fillText(t.toFixed(xd), X(t), H - 12); g.beginPath(); g.moveTo(X(t), pad.t); g.lineTo(X(t), H - pad.b); g.stroke(); }
   g.textAlign = 'left'; g.fillText('PD (a.u.)', 8, pad.t - 8);
-  g.textAlign = 'right'; g.fillText(`${m.name} (${m.unit})`, W - pad.r, pad.t - 8); g.textAlign = 'left';
+  g.textAlign = 'right'; g.fillText(`${m.name} (${m.unit})${plotView ? ' · zoomed' : ''}`, W - pad.r, pad.t - 8); g.textAlign = 'left';
+  g.save(); g.beginPath(); g.rect(pad.l, pad.t, pw, ph); g.clip();
   const hiY = Math.max(...scan.ys), loY = Math.min(...scan.ys);
   if (scan.ys.length > 1 && scan.k !== 'pitch' && hiY - loY > 0.3 * hiY) {
     const mid = (hiY + loY) / 2;
     g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(pad.l, Y(mid)); g.lineTo(W - pad.r, Y(mid)); g.stroke(); g.setLineDash([]);
-    g.fillText('50 %', pad.l + 6, Y(mid) - 6);
+    g.fillStyle = DIM; g.fillText('50 %', pad.l + 6, Y(mid) - 6);
   }
   g.strokeStyle = BLUE; g.lineWidth = 2; g.beginPath();
-  scan.xs.forEach((v, i) => (i ? g.lineTo(X(v), Y(scan.ys[i])) : g.moveTo(X(v), Y(scan.ys[i])))); g.stroke();
-  g.fillStyle = '#dff1ff'; scan.xs.forEach((v, i) => { g.beginPath(); g.arc(X(v), Y(scan.ys[i]), 2.2, 0, 7); g.fill(); });
+  scan.xs.forEach((a, i) => (i ? g.lineTo(X(a), Y(scan.ys[i])) : g.moveTo(X(a), Y(scan.ys[i])))); g.stroke();
+  g.fillStyle = '#dff1ff'; scan.xs.forEach((a, i) => { g.beginPath(); g.arc(X(a), Y(scan.ys[i]), 2.2, 0, 7); g.fill(); });
   const cur = M[scan.k].pos;
-  if (cur >= x0 && cur <= x1) { g.strokeStyle = GREEN; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(cur), pad.t); g.lineTo(X(cur), H - pad.b); g.stroke(); }
+  g.strokeStyle = GREEN; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(cur), pad.t); g.lineTo(X(cur), H - pad.b); g.stroke();
   if (cursorX !== null) { g.strokeStyle = ORANGE; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(cursorX), pad.t); g.lineTo(X(cursorX), H - pad.b); g.stroke(); g.setLineDash([]); }
+  if (plotBox) { g.fillStyle = 'rgba(71,162,218,.15)'; g.strokeStyle = BLUE; g.lineWidth = 1; g.setLineDash([4, 3]); const [a, b, c, d] = plotBox; g.fillRect(Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b)); g.strokeRect(Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b)); g.setLineDash([]); }
+  g.restore();
+  if (cursorX !== null && cursorX >= v.x0 && cursorX <= v.x1) { const cx = X(cursorX); g.fillStyle = ORANGE; g.beginPath(); g.moveTo(cx - 6, pad.t - 1); g.lineTo(cx + 6, pad.t - 1); g.lineTo(cx, pad.t + 9); g.closePath(); g.fill(); }
 }
-$('plot').addEventListener('click', (e) => {
-  if (!plotMap || busy) return;
-  const r = $('plot').getBoundingClientRect(), p = plotMap;
-  const v = p.x0 + (e.clientX - r.left - p.pad.l) / (p.W - p.pad.l - p.pad.r) * (p.x1 - p.x0);
-  if (v < p.x0 || v > p.x1) return;
-  const m = M[scan.k]; cursorX = +v.toFixed(m.dp); $('toCursor').disabled = false;
+const pxToX = (px) => plotMap.x0 + (px - plotMap.pad.l) / (plotMap.W - plotMap.pad.l - plotMap.pad.r) * (plotMap.x1 - plotMap.x0);
+const pyToY = (py) => plotMap.y0 + (plotMap.H - plotMap.pad.b - py) / (plotMap.H - plotMap.pad.t - plotMap.pad.b) * (plotMap.y1 - plotMap.y0);
+const xToPx = (x) => plotMap.pad.l + (x - plotMap.x0) / (plotMap.x1 - plotMap.x0) * (plotMap.W - plotMap.pad.l - plotMap.pad.r);
+function setCursor(x) {
+  const m = M[scan.k]; cursorX = +Math.max(plotMap.bx0, Math.min(plotMap.bx1, x)).toFixed(m.dp); $('toCursor').disabled = false;
   $('cursor').textContent = `cursor ${m.name} = ${cursorX.toFixed(m.dp)} ${m.unit}`;
+}
+const ptOf = (e) => { const r = plotEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const inPlot = ([px, py]) => plotMap && px >= plotMap.pad.l && px <= plotMap.W - plotMap.pad.r && py >= plotMap.pad.t - 12 && py <= plotMap.H - plotMap.pad.b;
+let pmode = null, pstart = null, plast = null;
+plotEl.addEventListener('pointerdown', (e) => {
+  if (!plotMap) return; const pt = ptOf(e); if (!inPlot(pt)) return;
+  plotEl.setPointerCapture(e.pointerId); pstart = plast = pt;
+  if (cursorX !== null && !busy && Math.abs(xToPx(cursorX) - pt[0]) < 9) pmode = 'cursor';
+  else if (e.shiftKey || e.button === 1) pmode = 'pan';
+  else pmode = 'box';
 });
+plotEl.addEventListener('pointermove', (e) => {
+  if (!plotMap) return; const pt = ptOf(e);
+  if (!pmode) { plotEl.style.cursor = cursorX !== null && !busy && Math.abs(xToPx(cursorX) - pt[0]) < 9 && inPlot(pt) ? 'ew-resize' : 'crosshair'; return; }
+  if (pmode === 'cursor') setCursor(pxToX(pt[0]));
+  else if (pmode === 'pan') {
+    const dx = (pt[0] - plast[0]) / (plotMap.W - plotMap.pad.l - plotMap.pad.r) * (plotMap.x1 - plotMap.x0), dy = (pt[1] - plast[1]) / (plotMap.H - plotMap.pad.t - plotMap.pad.b) * (plotMap.y1 - plotMap.y0);
+    plotView = { x0: plotMap.x0 - dx, x1: plotMap.x1 - dx, y0: plotMap.y0 + dy, y1: plotMap.y1 + dy };
+  } else plotBox = [Math.max(plotMap.pad.l, Math.min(plotMap.W - plotMap.pad.r, pstart[0])), Math.max(plotMap.pad.t, Math.min(plotMap.H - plotMap.pad.b, pstart[1])), Math.max(plotMap.pad.l, Math.min(plotMap.W - plotMap.pad.r, pt[0])), Math.max(plotMap.pad.t, Math.min(plotMap.H - plotMap.pad.b, pt[1]))];
+  plast = pt;
+});
+const plotUp = (e) => {
+  if (!pmode) return; const pt = ptOf(e);
+  if (pmode === 'box') {
+    const b = plotBox; plotBox = null;
+    if (b && Math.abs(b[2] - b[0]) > 6 && Math.abs(b[3] - b[1]) > 6) {          // drag: zoom into the box
+      const xa = pxToX(Math.min(b[0], b[2])), xb = pxToX(Math.max(b[0], b[2])), ya = pyToY(Math.max(b[1], b[3])), yb = pyToY(Math.min(b[1], b[3]));
+      plotView = { x0: xa, x1: xb, y0: ya, y1: yb };
+    } else if (!busy && scan && Math.hypot(pt[0] - pstart[0], pt[1] - pstart[1]) < 5) setCursor(pxToX(pt[0]));   // plain click: place the cursor
+  }
+  pmode = null;
+};
+plotEl.addEventListener('pointerup', plotUp); plotEl.addEventListener('pointercancel', () => { pmode = null; plotBox = null; });
+plotEl.addEventListener('wheel', (e) => {
+  if (!plotMap) return; e.preventDefault(); const pt = ptOf(e), f = Math.exp(e.deltaY * 0.0016), xc = pxToX(pt[0]), yc = pyToY(pt[1]);
+  const base = plotView || { x0: plotMap.x0, x1: plotMap.x1, y0: plotMap.y0, y1: plotMap.y1 };
+  plotView = e.ctrlKey || e.altKey
+    ? { x0: base.x0, x1: base.x1, y0: yc - (yc - base.y0) * f, y1: yc + (base.y1 - yc) * f }
+    : { x0: xc - (xc - base.x0) * f, x1: xc + (base.x1 - xc) * f, y0: base.y0, y1: base.y1 };
+}, { passive: false });
+const resetPlotZoom = () => { plotView = null; };
+plotEl.addEventListener('dblclick', resetPlotZoom); $('plotFit').onclick = resetPlotZoom;
 
 /* ================= phase 3: footprint ================= */
 let aMin = 0.2;
 function setupPhase3() { aMin = [0.15, 0.2, 0.25, 0.3][Math.floor(Math.random() * 4)]; $('aMinTxt').textContent = `${aMin.toFixed(2)}°`; $('lenTxt').textContent = `${L_S} mm`; $('alpha').value = aMin; $('ok2').innerHTML = ''; }
 const hMax = () => L_S * 1000 * Math.sin(aMin * DEG);
 function drawFoot() {
+  if ($('footPanel').hidden) return;
   const [g, W, H] = fit($('foot'));
   const a = +$('alpha').value || aMin, hh = slitGap, fp = hh / Math.sin(a * DEG), LS = L_S * 1000;
   const scale = (W - 80) / Math.max(LS * 1.6, fp * 1.05), cx = W / 2, cy = H / 2 + 4;
@@ -606,17 +748,25 @@ function drawFoot() {
   g.fillStyle = DIM; g.font = '11px "JetBrains Mono", monospace'; g.fillText('beam →', 14, cy + 4);
   g.textAlign = 'center'; g.fillText(`sample ${L_S} mm`, cx, cy - 34); g.textAlign = 'left';
   $('footInfo').textContent = spill ? 'SPILL-OVER: beam longer than sample' : 'footprint fits on the sample';
-  $('aOut').textContent = `${a.toFixed(2)}°`; $('gOut').textContent = `${hh} µm`;
+  $('aOut').textContent = `${a.toFixed(2)}°`; $('gOut').textContent = fmtGap(hh);
   $('fpOut').textContent = `${(fp / 1000).toFixed(1)} mm`; $('onOut').textContent = `${Math.min(100, LS / fp * 100).toFixed(0)} %`;
 }
 $('check2').onclick = () => {
   const hh = slitGap, hm = hMax(), fpMin = hh / Math.sin(aMin * DEG), LS = L_S * 1000;
   $('ok2').innerHTML = fpMin > LS
     ? `<div class="warn">Too wide: at α = ${aMin}° the footprint is ${(fpMin / 1000).toFixed(1)} mm, longer than the sample, so the low-angle intensities come out too low. The widest slit that fits is ${hm.toFixed(0)} µm.</div>`
-    : hh < 0.85 * hm ? `<div class="warn">It fits, but you are throwing away flux: ${hh} µm passes ${(hh / hm * 100).toFixed(0)} % of what the widest fitting slit (${hm.toFixed(0)} µm) would.</div>`
-    : `<div class="banner-ok"><b>Well set.</b> ${hh} µm gives a ${(fpMin / 1000).toFixed(1)} mm footprint at α = ${aMin}°, ${(hh / hm * 100).toFixed(0)} % of the maximum. Rule: h ≤ L · sin α_min.</div>`;
+    : hh < 0.85 * hm ? `<div class="warn">It fits, but you are throwing away flux: ${fmtGap(hh)} passes ${(hh / hm * 100).toFixed(0)} % of what the widest fitting slit (${hm.toFixed(0)} µm) would.</div>`
+    : `<div class="banner-ok"><b>Well set.</b> ${fmtGap(hh)} gives a ${(fpMin / 1000).toFixed(1)} mm footprint at α = ${aMin}°, ${(hh / hm * 100).toFixed(0)} % of the maximum. Rule: h ≤ L · sin α_min.</div>`;
 };
-function setSlit(v, from) { slitGap = Math.max(5, Math.min(400, +v || 50)); if (from !== 'bs') $('bs').value = slitGap; if (from !== 'gap') $('gap').value = slitGap; drawFoot(); }
+const fmtGap = (u) => (u >= 1000 ? `${(u / 1000).toFixed(2)} mm` : `${u} µm`);
+// v in µm, except from the mm input (from === 'bs')
+function setSlit(v, from) {
+  const um = from === 'bs' ? (+v || 2) * 1000 : (+v || 2000);
+  slitGap = Math.max(5, Math.min(5000, Math.round(um)));
+  $('bs').value = +(slitGap / 1000).toFixed(3);
+  if (from !== 'gap') $('gap').value = Math.min(400, slitGap);
+  drawFoot();
+}
 $('bs').addEventListener('change', () => setSlit($('bs').value, 'bs'));
 $('gap').addEventListener('input', () => setSlit($('gap').value, 'gap'));
 $('alpha').addEventListener('input', drawFoot);
@@ -624,12 +774,15 @@ $('alpha').addEventListener('input', drawFoot);
 /* ================= game state ================= */
 function newSetup() {
   if (busy) return;
-  newTruth(); sample = null; phase = 1; nScans = 0; warned = false; scan = null; cursorX = null; ghosts = [];
-  for (const [k, m] of Object.entries(M)) { m.pos = m.home; m.target = m.home; $('abs-' + k).value = m.home; }
-  ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].forEach((id) => $(id).classList.remove('done'));
-  $('ok1').innerHTML = ''; $('ok2').innerHTML = ''; $('phase3').setAttribute('aria-disabled', 'true'); $('toCursor').disabled = true; $('loadBtn').disabled = true;
-  $('plotTitle').textContent = 'SCAN · set up a scan in the controller and press Start'; $('cursor').textContent = ''; $('status').textContent = 'Idle';
-  $('sAxis').value = 'zt'; setScanDefaults(); setupPhase3(); setSlit(50);
+  newTruth(); sample = null; phase = 1; nScans = 0; warned = false; scan = null; cursorX = null; ghosts = []; plotView = null; plotBox = null;
+  // every stage starts at a random position, clearly away from home
+  const RS = { zb: [1.5, 8], pitch: [0.8, 4], zt: [1, 3.5] };
+  for (const [k, m] of Object.entries(M)) { const [a, b] = RS[k], v = sg() * (a + Math.random() * (b - a)); m.pos = v; m.target = v; $('abs-' + k).value = v.toFixed(m.dp); }
+  homed = false;
+  ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'].forEach((id) => $(id).classList.remove('done'));
+  $('ok1').innerHTML = ''; $('ok2').innerHTML = ''; $('phase3').setAttribute('aria-disabled', 'true'); $('footPanel').hidden = true; $('toCursor').disabled = true; $('loadBtn').disabled = true;
+  $('plotTitle').textContent = 'SCAN · home all axes, then scan z_bottom'; $('cursor').textContent = 'Click the graph to place the cursor'; $('status').textContent = 'Idle';
+  $('sAxis').value = 'zb'; setScanDefaults(); setupPhase3(); setSlit(2000);
 }
 $('newSetup').onclick = newSetup;
 $('loadBtn').onclick = () => {
@@ -637,20 +790,20 @@ $('loadBtn').onclick = () => {
   sample = { t: 0.5 + Math.random() * 2, ws: rnd(0.15), xs: rnd(1) };   // Si piece 0.5–2.5 mm thick, small wedge, a little off-centre
   $('c4').classList.add('done'); $('loadBtn').disabled = true; nScans = 0; scan = null; ghosts = [];
   $('sAxis').value = 'zt'; setScanDefaults();
-  $('ok1').innerHTML = '<div class="hintline" style="font-family:var(--font)">Sample loaded on the adapter. Its surface now sits above the COR by its thickness. Half-cut it with top_z.</div>';
+  $('ok1').innerHTML = '<div class="hintline" style="font-family:var(--font)">Sample placed on the adapter. Its surface now sits above the COR by its thickness. Half-cut it with top_z.</div>';
 };
 function checkAligned() {
   if (busy || moving() || phase === 3 || (phase === 2 && !sample)) return;
   const g = geom(), h = beamHeight(g), d = g.d * 1000, cor = (g.cor - g.zbeam) * 1000;
-  const level = (M.pitch.pos - truth.thp) - (sample ? sample.ws : 0);
+  const level = (M.pitch.pos - truth.bt) - (sample ? sample.ws : 0);
   const beamOK = Math.abs(h) <= 2 && Math.abs(level) <= 0.005;
   if (phase === 1 && beamOK && Math.abs(d) <= D_TOL) {
     phase = 2; ['c1', 'c2', 'c3'].forEach((id) => $(id).classList.add('done')); $('loadBtn').disabled = false;
-    $('ok1').innerHTML = `<div class="banner-ok"><b>Adapter aligned in ${nScans} scans.</b> Adapter top ${h.toFixed(1)} µm from the beam, level within ${(Math.abs(level) * 1000).toFixed(1)} mdeg, ${Math.abs(d).toFixed(0)} µm from the COR, so the COR is ${Math.abs(cor).toFixed(0)} µm from the beam. Now load the sample.</div>`;
+    $('ok1').innerHTML = `<div class="banner-ok"><b>Adapter aligned in ${nScans} scans.</b> Adapter top ${h.toFixed(1)} µm from the beam, level within ${(Math.abs(level) * 1000).toFixed(1)} mdeg, ${Math.abs(d).toFixed(0)} µm from the COR, so the COR is ${Math.abs(cor).toFixed(0)} µm from the beam. Now place the sample (button in the camera view).</div>`;
   } else if (phase === 2 && sample && beamOK && Math.abs(d) <= D_TOL + 5) {
     phase = 3; ['c5', 'c6'].forEach((id) => $(id).classList.add('done'));
     $('ok1').innerHTML = `<div class="banner-ok"><b>Sample aligned in ${nScans} scans.</b> Surface ${h.toFixed(1)} µm from the beam, pitch error ${(level * 1000).toFixed(1)} mdeg, ${Math.abs(d).toFixed(0)} µm from the COR. Sample thickness was ${sample.t.toFixed(2)} mm. Phase 3 is unlocked.</div>`;
-    $('phase3').setAttribute('aria-disabled', 'false');
+    $('phase3').setAttribute('aria-disabled', 'false'); $('footPanel').hidden = false; drawFoot();
   } else if (beamOK && !warned) {
     warned = true;
     const why = phase === 2 ? 'The COR has left the beam, probably because z_bottom was used on the sample. Put z_bottom back and use top_z.' : 'Bring the adapter top onto the COR with top_z and the camera, then redo the half-cut.';
@@ -674,8 +827,9 @@ function loop(now) {
     el.textContent = n && n.until > now ? n.text : atLim;
     el.className = 'msg' + ((n && n.until > now && n.bad) || (!(n && n.until > now) && atLim) ? ' bad' : '');
   }
-  pdTimer += dt; if (pdTimer > 0.1) { pdTimer = 0; $('pd').textContent = `${Math.round(readPD()).toLocaleString()} a.u.`; }
-  drawCam(); drawSide(); drawPlot(); drawFoot(); checkAligned();
+  pdTimer += dt; if (pdTimer > 0.1) { pdTimer = 0; pdVal = readPD(); }
+  if (!homed && !busy && Object.values(M).every((m) => Math.abs(m.pos - m.home) < 1e-6 && Math.abs(m.target - m.home) < 1e-6)) { homed = true; $('c0').classList.add('done'); $('status').textContent = 'All axes homed. Scan z_bottom to find the beam.'; }
+  drawCam(); drawPlot(); drawFoot(); checkAligned();
   requestAnimationFrame(loop);
 }
 newSetup();
