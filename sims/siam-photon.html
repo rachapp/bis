@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261257">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261258">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -76,7 +76,7 @@
     </div>
   </section>
 </main>
-<script src="../assets/js/site.js?v=20261257"></script>
+<script src="../assets/js/site.js?v=20261258"></script>
 <script type="module">
 import { beam, borisPush, insideBox, toLocal, dirOf, leftOf, BRHO_COEF } from './module1/src/physics.js';
 
@@ -497,7 +497,11 @@ async function build3D() {
   controls.target.set(cx3, 0, cz3); controls.enableDamping = true;
   controls.minZoom = 0.6; controls.maxZoom = 60; controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.zoomToCursor = true; cam.zoom = 1.2; cam.updateProjectionMatrix();   // embed: set in resize()
-  if (EMBED) { controls.autoRotate = true; controls.autoRotateSpeed = 0.5; }   // slow turn on the home page
+  if (EMBED) {   // home page: slow turn only; no drag/zoom, and let touch gestures scroll the page (OrbitControls sets touch-action: none)
+    controls.autoRotate = true; controls.autoRotateSpeed = 0.5;
+    controls.enableRotate = controls.enableZoom = controls.enablePan = false;
+    renderer.domElement.style.touchAction = 'pan-x pan-y';
+  }
   // Home page (auto-rotating): fit the circle swept by the farthest point (hutch ends) so nothing
   // leaves the frame at any angle. Seen from the isometric elevation (35.26°) a ground circle of
   // radius R spans R across and 0.577·R up/down; hutches add ~2.7 m of projected height.

@@ -384,7 +384,7 @@ a.card:hover { border-color: var(--blue); }
 .site-footer a { color: rgba(255, 255, 255, 0.85); }
 .site-footer a:hover { color: #fff; }
 .site-footer .bottom { border-top-color: rgba(255, 255, 255, 0.15); }
-@media (max-width: 720px) { .hero canvas.hero-bg { opacity: 0.4; } .hero-sps { width: 100%; opacity: 0.35; } .hero-sps-hint { display: none; } }
+@media (max-width: 720px) { .hero canvas.hero-bg { opacity: 0.4; } .hero-sps { width: 100%; opacity: 0.35; pointer-events: none; } .hero-sps-hint { display: none; } }   /* phones: background only, so swipes scroll the page */
 
 
 /* ---------- main menu with dropdowns ---------- */
