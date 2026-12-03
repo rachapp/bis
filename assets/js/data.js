@@ -31,7 +31,10 @@ window.BIS = {
   team: [
     { title: 'Dr.', name: 'Chatree Saiyasombat', nameTh: 'ชาตรี ไสยสมบัติ', group: 'staff', photo: 'assets/img/team/chatree.jpg',
       roles: ['Acting Chief, Beamline Division', 'Head, Beamline Instrumentation Section', 'Beamline Scientist'],   // highest position first
-      focus: ['BL1.1W', 'BL7.2W', 'Materials science', 'XRR', 'Residual stress', 'KB mirror'], email: 'chatree@slri.or.th', ext: '1493' },
+      focus: ['BL1.1W', 'BL7.2W', 'Beamline instrumentation', 'In-situ measurement', 'XAS', 'XRD', 'GIXRD', 'XRF', 'TXRF', 'XRR', 'Residual stress'], email: 'chatree@slri.or.th', ext: '1493',
+      education: 'PhD in Materials Science and Engineering, Lehigh University, USA',
+      bio: 'Leads beamline system operations and instrumentation development at SLRI, including beamline design for the 3.0 GeV SPS-II project. Works on in-situ measurement systems and synchrotron X-ray characterization (XAS, XRD, GIXRD, XRF, TXRF, XRR, residual stress).',
+      links: { orcid: 'https://orcid.org/0000-0001-6643-5400', scholar: 'https://scholar.google.com/citations?hl=en&user=nnOKhlIAAAAJ' } },
     { title: 'Dr.', name: 'Pornthep Pongchalee', nameTh: 'พรเทพ ป้องชาลี', group: 'staff', photo: 'assets/img/team/pornthep.jpg',
       roles: ['Beamline Scientist'], focus: ['BL1.1W', 'DCM', 'Monochromators', 'Beamline optics', 'Optical metrology', 'Simulation'], email: 'pornthep@slri.or.th', ext: '1456',
       education: 'PhD in Physics, University of Strathclyde, UK',
@@ -51,8 +54,10 @@ window.BIS = {
       education: 'MEng in Defence Technology, Navaminda Kasatriyadhiraj Royal Air Force Academy, Thailand',
       bio: 'Supports synchrotron SAXS/WAXS, FTIR and XRF experiments, and contributed to the matching box and KB mirror prototype projects. Background in polymer–carbon composites.',
       links: { orcid: 'https://orcid.org/0000-0001-6419-7023' } },
-    { title: 'Miss', name: 'Miskawan Sripukdee', nameTh: 'มิสกวัน ศรีภักดี', group: 'staff', photo: 'assets/img/team/miskawan.jpg',
-      roles: ['Laboratory Scientist', 'PhD student'], focus: ['BL1.1W', 'KB mirror'], email: 'miskawan@slri.or.th', ext: '1763, 1691' },
+    { title: 'Miss', name: 'Miskawan Sriphakdee', nameTh: 'มิสกวัน ศรีภักดี', group: 'staff', photo: 'assets/img/team/miskawan.jpg',
+      roles: ['Laboratory Scientist', 'PhD student (on study leave)'], focus: ['BL1.1W', 'KB mirror', 'AKB mirrors', 'Nano-imaging', 'Mirror alignment'], email: 'miskawan@slri.or.th', ext: '1763, 1691',
+      education: 'MSc in Physics, Suranaree University of Technology, Thailand',
+      bio: 'On study leave as a PhD student in Precision Engineering at The University of Osaka, Japan. Develops an AKB (advanced Kirkpatrick–Baez) mirror system for nano-imaging, with a main focus on mirror alignment.' },
 
     // Email pattern for everyone: firstname@slri.or.th (lower case)
     // ---- Research Assistants (ลูกจ้างโครงการวิจัย): 14 slots to fill in ----
