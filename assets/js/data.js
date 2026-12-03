@@ -39,7 +39,7 @@ window.BIS = {
       roles: ['Beamline Scientist'], focus: ['BL1.1W', 'DCM', 'Monochromators', 'Beamline optics', 'Optical metrology', 'Simulation'], email: 'pornthep@slri.or.th', ext: '1456',
       education: 'PhD in Physics, University of Strathclyde, UK',
       bio: 'Computational physicist turned instrument developer. PhD research on free-electron laser (FEL) simulation; now develops monochromators and optical metrology systems for the beamlines. Conceived the interactive simulations and games on this site, using that computational background to show how the instruments work.',
-      links: { orcid: 'https://orcid.org/0009-0000-3854-4394', scholar: 'https://scholar.google.com/citations?user=CQnF1_0AAAAJ' } },
+      links: { orcid: 'https://orcid.org/0009-0000-3854-4394', scholar: 'https://scholar.google.com/citations?user=CQnF1_0AAAAJ', github: 'https://github.com/rachapp' } },
     { title: 'Dr.', name: 'Phakkhananan Pakawanit', nameTh: 'ภัคนนันท์ ภัควนิตย์', group: 'staff', photo: 'assets/img/team/phakkhananan.jpg?v=1',
       roles: ['Beamline Scientist'], focus: ['BL1.2W', 'X-ray tomography (XTM)', 'Multilayer mirrors', 'Nanogenerators', 'Geopolymers', 'Biomaterials'], email: 'phakkhananan@slri.or.th', ext: '1472, 1690',
       education: 'PhD in Materials Science, Chiang Mai University, 2015',
