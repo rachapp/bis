@@ -88,6 +88,18 @@ Pages load `style.css`, `site.js` and `data.js` with a version tag (`?v=…`). W
 cd bis && sed -i '' 's/?v=[0-9]*"/?v=NEWDATE"/g' *.html sims/*.html
 ```
 
+### Link previews (LINE, Facebook, Teams)
+Every page has Open Graph tags (`og:title`, `og:description`, `og:image`). The preview image is
+`assets/img/og-image.png` (1200×630); its source is `../drafts/og-image.html` (not deployed), rendered with a
+headless browser at 1200×630. `og:image` must be an absolute URL, so it currently points at the GitHub Pages copy
+(`https://rachapp.github.io/bis/assets/img/og-image.png`). Once the site is live on slri.or.th, switch it:
+
+```bash
+cd bis && sed -i '' 's#https://rachapp.github.io/bis/#https://www.slri.or.th/bis/#g' *.html sims/*.html
+```
+
+Apps cache previews per URL for days. To see a changed preview, share the link with something appended, e.g. `?v=2`.
+
 ### Fonts
 - English: Inter (Google Fonts). Thai headings and menus: Noto Sans Thai (Google Fonts, loopless).
 - Thai body text: **TH Baijam**, one of the SIPA/DIP national fonts, served from `assets/fonts/`
