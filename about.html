@@ -22,6 +22,18 @@
 .org .node b { display: block; font-size: 14.5px; }
 .org .node.me { border-color: var(--blue); background: var(--accent-soft); }
 .org .line { width: 2px; height: 18px; background: var(--line-strong); }
+.org .node .muted { display: block; font-size: 13px; }
+/* sections of the division: a tree rail on the left, this site's own section highlighted */
+.org .secs { align-self: stretch; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 10px 12px 10px 10px; }
+.org .secs h4 { margin: 0 0 6px 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.org .secs ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line-strong); margin-left: 6px; }
+.org .secs li { position: relative; padding: 5px 8px; font-size: 14px; line-height: 1.35; border-radius: 8px; }
+.org .secs li::before { content: ''; position: absolute; left: -16px; top: 15px; width: 12px; height: 2px; background: var(--line-strong); }
+.org .secs li.me { background: var(--accent-soft); border: 1px solid var(--blue); font-weight: 600; }
+.org .secs li.me::before { background: var(--blue); }
+.org .secs li .here { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 600; padding: 0 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); vertical-align: 1px; }
+.org .secs li .sub { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.org .src { font-size: 12px; color: var(--muted); margin: 10px 0 0; align-self: flex-start; }
 .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 105px), 1fr)); gap: 12px; margin-top: 18px; }
 .fact { border-left: 3px solid var(--green); padding: 2px 0 2px 12px; }
 .fact b { display: block; font-size: 24px; }
@@ -52,12 +64,15 @@
         </div>
         <div class="card">
           <h2 class="title-bar" data-th="โครงสร้างองค์กร">Organisation</h2>
-          <div class="org" style="margin-top:16px">
+          <div class="org" id="org" style="margin-top:16px">
             <div class="node"><b data-th="สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)">Synchrotron Light Research Institute (Public Organization)</b><span class="muted">SLRI</span></div>
             <div class="line"></div>
-            <div class="node"><b data-th="ฝ่ายระบบลำเลียงแสง">Beamline Division</b></div>
+            <div class="node" id="orgDeputy"></div>
             <div class="line"></div>
-            <div class="node me"><b data-th="ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง">Beamline Instrumentation Section</b><span class="muted" id="headName"></span></div>
+            <div class="node" id="orgDivision"></div>
+            <div class="line"></div>
+            <div class="secs"><h4 id="orgSecsTitle"></h4><ol id="orgSecs"></ol></div>
+            <p class="src" data-th="ตามโครงสร้างสถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)">From the SLRI organization chart.</p>
           </div>
         </div>
       </div>
@@ -89,7 +104,7 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=20261286"></script>
+<script src="assets/js/data.js?v=20261287"></script>
 <script src="assets/js/site.js?v=20261261"></script>
 <script>
 
@@ -108,7 +123,20 @@ document.getElementById('facts').innerHTML = [
   [BIS.labs.length, L('labs', 'ห้องปฏิบัติการ')], [BIS.sims.length, L('simulations', 'สื่อจำลอง')],
 ].map(([n, t]) => `<div class="fact"><b>${n}</b><span>${t}</span></div>`).join('');
 const head = BIS.team.find((p) => (p.roles || []).some((r) => r.startsWith('Head')));
-if (head) document.getElementById('headName').textContent = L('Head: ', 'หัวหน้าส่วน: ') + L(head.name, head.nameTh || head.name);
+// organisation: SLRI → deputy director → Beamline Division → its sections (BIS.division in data.js)
+const D = BIS.division, me = BIS.section.short.toLowerCase();
+const nm = (p) => h(L(p.name, p.nameTh || p.name));
+document.getElementById('orgDeputy').innerHTML = `<b>${h(L(D.deputy.name, D.deputy.nameTh))}</b>`;
+const chief = BIS.team.find((p) => (p.roles || []).some((r) => /Chief, Beamline Division/.test(r)));
+const acting = chief && chief.roles.some((r) => /^Acting Chief/.test(r));
+document.getElementById('orgDivision').innerHTML = `<b>${h(L(D.name, D.nameTh))}</b>` + (chief
+  ? `<span class="muted">${acting ? L('Acting Chief: ', 'หัวหน้าฝ่าย (รักษาการ): ') : L('Chief: ', 'หัวหน้าฝ่าย: ')}${nm(chief)}</span>` : '');
+document.getElementById('orgSecsTitle').textContent = L(`${D.sections.length} sections`, `${D.sections.length} ส่วน`);
+document.getElementById('orgSecs').innerHTML = D.sections.map((s) => {
+  const name = h(L(s.name, s.nameTh));
+  if (s.id === me) return `<li class="me" aria-current="true">${name}<span class="here">${L('You are here', 'เราอยู่ที่นี่')}</span>${head ? `<span class="sub">${L('Head: ', 'หัวหน้าส่วน: ')}${nm(head)}</span>` : ''}</li>`;
+  return `<li>${s.url ? `<a href="${h(s.url)}" target="_blank" rel="noopener">${name} ↗</a>` : name}</li>`;
+}).join('');
 // general contact and website admin: set by BIS.section.contact (email prefix of a team member)
 const cp = BIS.team.find((p) => p.email && p.email.split('@')[0] === BIS.section.contact) || head;
 document.getElementById('generalContact').innerHTML = (cp ? `<b>${h(L(cp.name, cp.nameTh || cp.name))}</b><br>

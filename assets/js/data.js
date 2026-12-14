@@ -17,6 +17,28 @@ window.BIS = {
     phone: '+66 44 217 040',   // SLRI switchboard (from slri.or.th)
   },
 
+  /* ---------- organisation (About page) ----------
+     The Beamline Division branch of the SLRI organization chart. Each section has an id; the one whose id
+     matches section.short (lower-case) is this website's own section and is highlighted.
+     url: link to that section's website. Leave '' until the section has one; then the name becomes a link.
+     A sister site can copy this block as it is and only change section.short.                       */
+  division: {
+    deputy: { name: 'Deputy Director for Operation and Beamline Utilization', nameTh: 'รองผู้อำนวยการปฏิบัติการและใช้ประโยชน์ระบบลำเลียงแสง' },
+    name: 'Beamline Division', nameTh: 'ฝ่ายระบบลำเลียงแสง',
+    sections: [
+      { id: 'bos', name: 'Beamline Operation Section', nameTh: 'ส่วนปฏิบัติการระบบลำเลียงแสง', url: '' },
+      { id: 'bis', name: 'Beamline Instrumentation Section', nameTh: 'ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง', url: '' },
+      { id: 'bmd', name: 'Beamline Measurement and Data Management Section', nameTh: 'ส่วนระบบวัดและจัดการข้อมูล', url: '' },
+      { id: 'bss', name: 'Beamline Support Section', nameTh: 'ส่วนสนับสนุนระบบลำเลียงแสง', url: '' },
+      { id: 'bio', name: 'Bioimaging and Spectroscopy Section', nameTh: 'ส่วนสเปกโตรสโกปีและเทคนิคภาพทางชีวภาพ', url: '' },
+      { id: 'crystal', name: 'Crystal Structures Section', nameTh: 'ส่วนศึกษาโครงสร้างผลึก', url: '' },
+      { id: 'nano', name: 'Nano Structures Section', nameTh: 'ส่วนศึกษาโครงสร้างนาโน', url: '' },
+      { id: 'xas', name: 'X-ray Spectroscopy Section', nameTh: 'ส่วนสเปกโตรสโกปีรังสีเอกซ์', url: '' },
+      { id: 'tomo', name: 'Tomography and Imaging Section', nameTh: 'ส่วนเทคนิคภาพโทโมกราฟี', url: '' },
+      { id: 'surface', name: 'Surface Sciences Section', nameTh: 'ส่วนศึกษาโครงสร้างพื้นผิว', url: '' },
+    ],
+  },
+
   /* ---------- team ----------
      title: kept for reference, not shown      roles: list, the first is the main one
      group: 'staff' | 'research' (Research Assistants, research project staff) | 'student'
