@@ -212,7 +212,11 @@ function drawWho(highlight) {
     `<span class="info">${h(span(WHO.page))}</span>`;
 }
 const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-const avatarHTML = (p) => `<div class="avatar"><span>${h(initials(p.name))}</span>${p.photo ? `<img src="${h(p.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+const avatarHTML = (p) => `<div class="avatar"><span>${h(initials(p.name))}</span>${p.photo ? `<img src="${h(p.photo)}" alt="" loading="lazy">` : ''}</div>`;
+// a photo that fails to load is removed, so the initials show. Handled by one listener instead of an inline
+// error-handler attribute on the image tag, which the host's web security filter (GDCC) blocks as XSS.
+// Image errors do not bubble, so listen in the capture phase.
+document.addEventListener('error', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.closest('.avatar')) t.remove(); }, true);
 const rolesOf = (p) => p.roles || (p.role ? [p.role] : []);
 // highest degree as a short label for the compact card (full education stays in the profile)
 const degreeOf = (p) => {
