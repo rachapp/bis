@@ -320,6 +320,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .util-bar .container { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 34px; }
 .util-bar a { color: #fff; font-weight: 500; white-space: nowrap; flex: none; }
 .util-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* phones: let the institute name wrap instead of cutting off "(Public Organization)" */
+@media (max-width: 560px) { .util-bar { font-size: 12px; } .util-bar .container { height: auto; min-height: 34px; padding-top: 5px; padding-bottom: 5px; } .util-bar span { white-space: normal; line-height: 1.35; } }
 .site-header { background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 0 2px 14px rgba(16, 26, 48, 0.06); border-bottom: none; }
 .site-header .container { height: 72px; }
 .brand-text b { font-size: 17px; color: var(--text); }

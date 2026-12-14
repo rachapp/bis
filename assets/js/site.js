@@ -187,7 +187,7 @@
         </div>
       </div>
       <div class="bottom">
-        <span>© ${year} ${L('Synchrotron Light Research Institute', 'สถาบันวิจัยแสงซินโครตรอน')}</span>
+        <span>© ${year} ${L('Synchrotron Light Research Institute (Public Organization)', 'สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)')}</span>
         <span>${(() => { const B = window.BIS, c = B && B.section && B.team.find((p) => p.email && p.email.split('@')[0] === B.section.contact);
           return c ? `${L('Website admin', 'ผู้ดูแลเว็บไซต์')}: <a href="mailto:${c.email}">${c.email}</a> · ` : ''; })()}<span class="mono">v0.2</span></span>
       </div>
