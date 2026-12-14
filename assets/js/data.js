@@ -10,7 +10,7 @@
 
 window.BIS = {
   group: {   // the site is a research group led by a principal investigator (PI), not an organisational unit
-    name: 'Beamline Development Group', nameTh: 'กลุ่มวิจัยพัฒนาระบบลำเลียงแสง',
+    name: 'Beamline Development Group', nameTh: 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง',
     short: 'BDG',   // the site URL stays /bis/ for now
     tagline: 'We design, build and maintain the instruments that turn synchrotron light into measurements.',
     contact: 'pornthep',   // team member (email prefix) shown as the general contact and website admin

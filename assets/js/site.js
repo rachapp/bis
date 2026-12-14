@@ -100,7 +100,7 @@
   header.innerHTML = `
     <div class="container">
       <a class="brand" href="${ROOT}index.html">${mark}
-        <span class="brand-text"><b>SLRI · BDG</b><span>${L('Beamline Development Group', 'กลุ่มวิจัยพัฒนาระบบลำเลียงแสง')}</span></span>
+        <span class="brand-text"><b>SLRI · BDG</b><span>${L('Beamline Development Group', 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง')}</span></span>
       </a>
       <nav class="nav" aria-label="Main">
         ${navHTML}
@@ -160,7 +160,7 @@
     <div class="container">
       <div class="cols">
         <div>
-          <h4>${L('Beamline Development Group', 'กลุ่มวิจัยพัฒนาระบบลำเลียงแสง')}</h4>
+          <h4>${L('Beamline Development Group', 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง')}</h4>
           <p style="margin:0">${L('Beamline Division · Synchrotron Light Research Institute (Public Organization)', 'ฝ่ายระบบลำเลียงแสง · สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)')}<br>
           ${L('111 University Avenue, Muang District,<br>Nakhon Ratchasima 30000, Thailand', '111 ถนนมหาวิทยาลัย ตำบลสุรนารี อำเภอเมือง<br>จังหวัดนครราชสีมา 30000')}</p>
           <p style="margin:10px 0 0"><a href="${ROOT}about.html#contact">${L('Contact us →', 'ติดต่อเรา →')}</a></p>
