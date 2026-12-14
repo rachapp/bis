@@ -9,17 +9,17 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Beamline Development at SPS · SLRI">
   <meta property="og:title" content="Beamline Development at SPS · SLRI">
-  <meta property="og:description" content="กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม · Beamline Development at SPS (SPS-BD), Synchrotron Light Research Institute (Public Organization): team, projects, labs, news, knowledge base and simulations.">
+  <meta property="og:description" content="งานวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม · Beamline Development at SPS (SPS-BD), Synchrotron Light Research Institute (Public Organization): team, projects, labs, news, knowledge base and simulations.">
   <meta property="og:image" content="https://rachapp.github.io/bis/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Beamline Development at SPS, กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม, SLRI">
+  <meta property="og:image:alt" content="Beamline Development at SPS, งานวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม, SLRI">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261273">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261274">
 </head>
 <body data-page="home" data-root="./">
 <main>
@@ -31,17 +31,11 @@
     </a>
     <div class="container">
       <span class="eyebrow" data-th="สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)">Synchrotron Light Research Institute (Public Organization)</span>
-      <h1 data-th="กลุ่มวิจัยและ<span>พัฒนา</span><b style='font-weight:inherit;white-space:nowrap'>ระบบลำเลียงแสง</b> <b style='font-weight:inherit;white-space:nowrap'>เครื่องกำเนิดแสงสยาม</b>">Beamline <span>Development</span> at SPS</h1>
+      <h1 data-th="งานวิจัยและ<span>พัฒนา</span><b style='font-weight:inherit;white-space:nowrap'>ระบบลำเลียงแสง</b> <b style='font-weight:inherit;white-space:nowrap'>เครื่องกำเนิดแสงสยาม</b>">Beamline <span>Development</span> at SPS</h1>
       <p class="lead" id="tagline"></p>
       <div class="btn-row">
         <a class="btn primary" href="projects.html" data-th="ผลงานของเรา">See our work</a>
         <a class="btn" href="team.html" data-th="รู้จักทีมของเรา">Meet the team</a>
-      </div>
-      <div class="hero-stats">
-        <div><b id="st-team">–</b><span data-th="บุคลากร">team members</span></div>
-        <div><b id="st-labs">–</b><span data-th="ห้องปฏิบัติการ">labs</span></div>
-        <div><b id="st-proj">–</b><span data-th="โครงการ">projects</span></div>
-        <div><b id="st-sim">–</b><span data-th="สื่อจำลอง">simulations</span></div>
       </div>
     </div>
   </section>
@@ -87,19 +81,15 @@
   </section>
 </main>
 
-<script src="assets/js/data.js?v=20261290"></script>
-<script src="assets/js/site.js?v=20261264"></script>
+<script src="assets/js/data.js?v=20261291"></script>
+<script src="assets/js/site.js?v=20261265"></script>
 <script>
   const D = BIS;
   document.getElementById('tagline').textContent = L(D.group.tagline, 'เราออกแบบ สร้าง และดูแลอุปกรณ์ที่เปลี่ยนแสงซินโครตรอนให้เป็นผลการวัด');
-  document.getElementById('st-team').textContent = D.team.filter((p) => !p.placeholder).length;
-  document.getElementById('st-labs').textContent = D.labs.length;
-  document.getElementById('st-proj').textContent = D.projects.length;
-  document.getElementById('st-sim').textContent = D.sims.length;
 
   const explore = [
     ['team', 'About us', 'Our mission, team and labs.', 'เกี่ยวกับเรา', 'พันธกิจ บุคลากร และห้องปฏิบัติการ', 'about.html'],
-    ['gallery', 'News & activities', 'Events, visits and milestones of the group.', 'ข่าวและกิจกรรม', 'กิจกรรม การเยี่ยมชม และความคืบหน้าของกลุ่มวิจัย', 'news.html'],
+    ['gallery', 'News & activities', 'Events, visits and milestones of the group.', 'ข่าวและกิจกรรม', 'กิจกรรม การเยี่ยมชม และความคืบหน้าของเรา', 'news.html'],
     ['project', 'Research', 'Projects we build and the papers we publish.', 'งานวิจัย', 'โครงการที่เราพัฒนาและผลงานตีพิมพ์', 'projects.html'],
     ['km', 'Knowledge base', 'Manuals, explainers and recorded talks for staff and students.', 'คลังความรู้', 'คู่มือ บทความอธิบาย และวิดีโอ สำหรับบุคลากรและนักศึกษา', 'km.html'],
     ['sim', 'Simulations', 'Interactive physics you can run in the browser.', 'สื่อจำลอง', 'สื่อจำลองฟิสิกส์แบบโต้ตอบ ใช้งานบนเบราว์เซอร์', 'sims.html'],
