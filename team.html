@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team · BIS · SLRI</title>
-  <meta name="description" content="Members of the Beamline Instrumentation Section, SLRI.">
+  <title>Team · BDG · SLRI</title>
+  <meta name="description" content="Members of the Beamline Development Group, SLRI: the principal investigator, scientists and research assistants.">
   <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/style.css?v=20261272">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261273">
   <style>
     /* compact cards: many people per row; click opens the full profile */
     .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(176px, calc((100% - 4 * 14px) / 5))), 1fr)); gap: 14px; }   /* at most 5 cards per row on wide screens */
@@ -98,7 +98,7 @@
     <div class="container">
       <span class="eyebrow" data-th="บุคลากร">People</span>
       <h1 data-th="บุคลากร">Team</h1>
-      <p class="lead" data-th="นักวิทยาศาสตร์และลูกจ้างโครงการวิจัย ผู้ออกแบบ สร้าง และดูแลอุปกรณ์ระบบลำเลียงแสง">Scientists and research assistants who design, build and keep the beamline instruments running.</p>
+      <p class="lead" data-th="หัวหน้ากลุ่มวิจัย นักวิทยาศาสตร์ และลูกจ้างโครงการวิจัย ผู้ออกแบบ สร้าง และดูแลอุปกรณ์ระบบลำเลียงแสง">The principal investigator, scientists and research assistants who design, build and keep the beamline instruments running.</p>
     </div>
   </section>
   <section class="section">
@@ -110,12 +110,12 @@
     </div>
   </section>
 </main>
-<script src="./assets/js/data.js?v=20261287"></script>
-<script src="./assets/js/site.js?v=20261261"></script>
+<script src="./assets/js/data.js?v=20261288"></script>
+<script src="./assets/js/site.js?v=20261262"></script>
 <script>
 
 // only show the filter tabs that have people in them
-const groups = [['all',L('Everyone','ทั้งหมด')],['lead',L('Leadership','ผู้บริหาร')],['staff',L('Staff','เจ้าหน้าที่')],['research',L('Research Assistants','ลูกจ้างโครงการวิจัย')],['student',L('Students & interns','นักศึกษาและนักศึกษาฝึกงาน')]]
+const groups = [['all',L('Everyone','ทั้งหมด')],['lead',L('Principal Investigator','หัวหน้ากลุ่มวิจัย (PI)')],['staff',L('Scientists','นักวิทยาศาสตร์')],['research',L('Research Assistants','ลูกจ้างโครงการวิจัย')],['student',L('Students & interns','นักศึกษาและนักศึกษาฝึกงาน')]]
   .filter(([k]) => k === 'all' || BIS.team.some((p) => p.group === k));
 let cur = 'all';
 // beamline tags (BL1.1W, BL2.2, ...) link to that beamline on the Siam Photon Source (SPS) map

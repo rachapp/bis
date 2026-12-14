@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About us · BIS · SLRI</title>
-  <meta name="description" content="About the Beamline Instrumentation Section (BIS), Synchrotron Light Research Institute (Public Organization).">
+  <title>About us · BDG · SLRI</title>
+  <meta name="description" content="About the Beamline Development Group (BDG), Synchrotron Light Research Institute (Public Organization).">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261272">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261273">
   <style>.about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
 @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } }
 .mission p { font-size: 16px; color: var(--text); }
@@ -17,23 +17,19 @@
 @media (max-width: 560px) { .do-list { grid-template-columns: 1fr; } }
 .do-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
 .do-list li::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 2px; background: var(--grad-diag); }
-.org { display: flex; flex-direction: column; align-items: center; gap: 0; }
-.org .node { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 16px; text-align: center; font-size: 14px; min-width: 240px; box-shadow: var(--shadow); }
-.org .node b { display: block; font-size: 14.5px; }
-.org .node.me { border-color: var(--blue); background: var(--accent-soft); }
-.org .line { width: 2px; height: 18px; background: var(--line-strong); }
-.org .node .muted { display: block; font-size: 13px; }
-/* sections of the division: a tree rail on the left, this site's own section highlighted */
-.org .secs { align-self: stretch; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 10px 12px 10px 10px; }
-.org .secs h4 { margin: 0 0 6px 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.org .secs ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line-strong); margin-left: 6px; }
-.org .secs li { position: relative; padding: 5px 8px; font-size: 14px; line-height: 1.35; border-radius: 8px; }
-.org .secs li::before { content: ''; position: absolute; left: -16px; top: 15px; width: 12px; height: 2px; background: var(--line-strong); }
-.org .secs li.me { background: var(--accent-soft); border: 1px solid var(--blue); font-weight: 600; }
-.org .secs li.me::before { background: var(--blue); }
-.org .secs li .here { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 600; padding: 0 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); vertical-align: 1px; }
-.org .secs li .sub { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
-.org .src { font-size: 12px; color: var(--muted); margin: 10px 0 0; align-self: flex-start; }
+/* the group: PI card + affiliation */
+.pi { display: flex; gap: 16px; align-items: center; padding: 14px; border: 1px solid var(--blue); border-radius: 12px; background: var(--accent-soft); color: var(--text); text-decoration: none; margin-top: 16px; }
+.pi:hover { text-decoration: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.pi .av { width: 76px; height: 76px; border-radius: 50%; flex: none; position: relative; overflow: hidden; display: grid; place-items: center; font-weight: 700; font-size: 24px; color: #fff;
+  border: 3px solid transparent; background: var(--grad-diag) padding-box, linear-gradient(135deg, #afd136, #47a2da) border-box; }
+.pi .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pi .k { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.pi b { display: block; font-size: 17px; line-height: 1.3; }
+.pi .th { display: block; font-size: 13.5px; color: var(--muted); }
+.pi .r2 { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.group-facts { margin: 16px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14.5px; }
+.group-facts dt { font-weight: 600; color: var(--muted); }
+.group-facts dd { margin: 0; }
 .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 105px), 1fr)); gap: 12px; margin-top: 18px; }
 .fact { border-left: 3px solid var(--green); padding: 2px 0 2px 12px; }
 .fact b { display: block; font-size: 24px; }
@@ -48,8 +44,8 @@
   <section class="page-head">
     <div class="container">
       <span class="eyebrow" data-th="เกี่ยวกับเรา">About</span>
-      <h1 data-th="เกี่ยวกับส่วนงาน">About us</h1>
-      <p class="lead" data-th="ส่วนงานของเราพัฒนาอุปกรณ์ที่นำแสงซินโครตรอนจากเครื่องกำเนิดแสงสยาม (SPS) ไปใช้งานและวัดผล">The Beamline Instrumentation Section develops the instruments that deliver and measure synchrotron light at the Siam Photon Source (SPS).</p>
+      <h1 data-th="เกี่ยวกับเรา">About us</h1>
+      <p class="lead" data-th="กลุ่มวิจัยพัฒนาระบบลำเลียงแสงพัฒนาอุปกรณ์ที่นำแสงซินโครตรอนจากเครื่องกำเนิดแสงสยาม (SPS) ไปใช้งานและวัดผล">The Beamline Development Group develops the instruments that deliver and measure synchrotron light at the Siam Photon Source (SPS).</p>
     </div>
   </section>
   <section class="section">
@@ -63,17 +59,14 @@
           <div class="facts" id="facts"></div>
         </div>
         <div class="card">
-          <h2 class="title-bar" data-th="โครงสร้างองค์กร">Organisation</h2>
-          <div class="org" id="org" style="margin-top:16px">
-            <div class="node"><b data-th="สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)">Synchrotron Light Research Institute (Public Organization)</b><span class="muted">SLRI</span></div>
-            <div class="line"></div>
-            <div class="node" id="orgDeputy"></div>
-            <div class="line"></div>
-            <div class="node" id="orgDivision"></div>
-            <div class="line"></div>
-            <div class="secs"><h4 id="orgSecsTitle"></h4><ol id="orgSecs"></ol></div>
-            <p class="src" data-th="ตามโครงสร้างสถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)">From the SLRI organization chart.</p>
-          </div>
+          <h2 class="title-bar" data-th="กลุ่มวิจัย">The group</h2>
+          <p data-th="กลุ่มวิจัยพัฒนาระบบลำเลียงแสงเป็นกลุ่มวิจัยที่มีหัวหน้ากลุ่มวิจัย (PI) รวมนักวิทยาศาสตร์ วิศวกร และนักศึกษา ที่ทำงานด้านอุปกรณ์ระบบลำเลียงแสงสำหรับเครื่องกำเนิดแสงสยามและโครงการ SPS-II">The Beamline Development Group is a research group led by a principal investigator (PI). It brings together scientists, engineers and students who work on beamline instruments for the Siam Photon Source and the SPS-II project.</p>
+          <a class="pi" id="pi" href="team.html"></a>
+          <dl class="group-facts">
+            <dt data-th="สังกัด">Affiliation</dt><dd data-th="ฝ่ายระบบลำเลียงแสง สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)">Beamline Division, Synchrotron Light Research Institute (Public Organization)</dd>
+            <dt data-th="สมาชิก">Members</dt><dd id="memberCount"></dd>
+          </dl>
+        </div>
         </div>
       </div>
 
@@ -82,7 +75,7 @@
         <div class="contact-grid">
           <div class="card contact-card">
             <h3 data-th="ที่อยู่">Address</h3>
-            <p data-th="ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง ฝ่ายระบบลำเลียงแสง<br>สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)<br>111 ถนนมหาวิทยาลัย ตำบลสุรนารี อำเภอเมือง<br>จังหวัดนครราชสีมา 30000">Beamline Instrumentation Section, Beamline Division<br>Synchrotron Light Research Institute (Public Organization)<br>111 University Avenue, Muang District<br>Nakhon Ratchasima 30000, Thailand</p>
+            <p data-th="กลุ่มวิจัยพัฒนาระบบลำเลียงแสง ฝ่ายระบบลำเลียงแสง<br>สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)<br>111 ถนนมหาวิทยาลัย ตำบลสุรนารี อำเภอเมือง<br>จังหวัดนครราชสีมา 30000">Beamline Development Group, Beamline Division<br>Synchrotron Light Research Institute (Public Organization)<br>111 University Avenue, Muang District<br>Nakhon Ratchasima 30000, Thailand</p>
             <p style="margin-top:10px"><a href="https://www.google.com/maps/search/?api=1&query=Synchrotron+Light+Research+Institute+Nakhon+Ratchasima" target="_blank" rel="noopener" data-th="เปิดแผนที่ →">Open in Google Maps →</a></p>
           </div>
           <div class="card contact-card">
@@ -91,7 +84,7 @@
           </div>
           <div class="card contact-card">
             <h3 data-th="ขอใช้แสงและบริการอุตสาหกรรม">Beamtime &amp; industry</h3>
-            <p data-th="ส่วนงานนี้ไม่ได้รับคำขอใช้บริการโดยตรง การยื่นขอใช้แสง การสนับสนุนผู้ใช้ และบริการภาคอุตสาหกรรม กรุณาติดต่อผ่านหน่วยงานที่ดูแลของสถาบัน">This section does not take service requests directly. For beamtime proposals, user support and industry services, please contact SLRI's central offices.</p>
+            <p data-th="กลุ่มวิจัยนี้ไม่ได้รับคำขอใช้บริการโดยตรง การยื่นขอใช้แสง การสนับสนุนผู้ใช้ และบริการภาคอุตสาหกรรม กรุณาติดต่อผ่านหน่วยงานที่ดูแลของสถาบัน">The group does not take service requests directly. For beamtime proposals, user support and industry services, please contact SLRI's central offices.</p>
             <p style="margin-top:10px"><a href="https://www.slri.or.th" target="_blank" rel="noopener" data-th="เว็บไซต์ สซ. →">SLRI main website →</a></p>
           </div>
           <div class="card contact-card">
@@ -104,8 +97,8 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=20261287"></script>
-<script src="assets/js/site.js?v=20261261"></script>
+<script src="assets/js/data.js?v=20261288"></script>
+<script src="assets/js/site.js?v=20261262"></script>
 <script>
 
 const doItems = [
@@ -122,23 +115,23 @@ document.getElementById('facts').innerHTML = [
   [people.length, L('people', 'บุคลากร')], [BIS.projects.length, L('projects', 'โครงการ')],
   [BIS.labs.length, L('labs', 'ห้องปฏิบัติการ')], [BIS.sims.length, L('simulations', 'สื่อจำลอง')],
 ].map(([n, t]) => `<div class="fact"><b>${n}</b><span>${t}</span></div>`).join('');
-const head = BIS.team.find((p) => (p.roles || []).some((r) => r.startsWith('Head')));
-// organisation: SLRI → deputy director → Beamline Division → its sections (BIS.division in data.js)
-const D = BIS.division, me = BIS.section.short.toLowerCase();
-const nm = (p) => h(L(p.name, p.nameTh || p.name));
-document.getElementById('orgDeputy').innerHTML = `<b>${h(L(D.deputy.name, D.deputy.nameTh))}</b>`;
-const chief = BIS.team.find((p) => (p.roles || []).some((r) => /Chief, Beamline Division/.test(r)));
-const acting = chief && chief.roles.some((r) => /^Acting Chief/.test(r));
-document.getElementById('orgDivision').innerHTML = `<b>${h(L(D.name, D.nameTh))}</b>` + (chief
-  ? `<span class="muted">${acting ? L('Acting Chief: ', 'หัวหน้าฝ่าย (รักษาการ): ') : L('Chief: ', 'หัวหน้าฝ่าย: ')}${nm(chief)}</span>` : '');
-document.getElementById('orgSecsTitle').textContent = L(`${D.sections.length} sections`, `${D.sections.length} ส่วน`);
-document.getElementById('orgSecs').innerHTML = D.sections.map((s) => {
-  const name = h(L(s.name, s.nameTh));
-  if (s.id === me) return `<li class="me" aria-current="true">${name}<span class="here">${L('You are here', 'เราอยู่ที่นี่')}</span>${head ? `<span class="sub">${L('Head: ', 'หัวหน้าส่วน: ')}${nm(head)}</span>` : ''}</li>`;
-  return `<li>${s.url ? `<a href="${h(s.url)}" target="_blank" rel="noopener">${name} ↗</a>` : name}</li>`;
-}).join('');
-// general contact and website admin: set by BIS.section.contact (email prefix of a team member)
-const cp = BIS.team.find((p) => p.email && p.email.split('@')[0] === BIS.section.contact) || head;
+// principal investigator (first role 'Principal Investigator …' in data.js)
+const pi = BIS.team.find((p) => (p.roles || []).some((r) => r.startsWith('Principal Investigator')));
+if (pi) {
+  const id = (pi.email ? pi.email.split('@')[0] : pi.name.split(' ')[0]).toLowerCase();
+  const ini = pi.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
+  const piEl = document.getElementById('pi');
+  piEl.href = `team.html#${id}`;
+  piEl.innerHTML = `<span class="av">${h(ini)}${pi.photo ? `<img src="${h(pi.photo)}" alt="">` : ''}</span>
+    <span><span class="k">${L('Principal Investigator (PI)', 'หัวหน้ากลุ่มวิจัย (PI)')}</span>
+    <b>${h(L(pi.name, pi.nameTh || pi.name))}</b>${pi.nameTh ? `<span class="th">${h(L(pi.nameTh, pi.name))}</span>` : ''}
+    <span class="r2">${h(pi.roles.filter((r) => !r.startsWith('Principal Investigator')).join(' · '))}</span></span>`;
+  // a photo that fails to load is removed so the initials show (no inline handler attribute: see team.html)
+  const img = piEl.querySelector('img'); if (img) img.addEventListener('error', () => img.remove());
+}
+document.getElementById('memberCount').innerHTML = `${people.length} · <a href="team.html">${L('See the team →', 'ดูบุคลากร →')}</a>`;
+// general contact and website admin: set by BIS.group.contact (email prefix of a team member)
+const cp = BIS.team.find((p) => p.email && p.email.split('@')[0] === BIS.group.contact) || pi;
 document.getElementById('generalContact').innerHTML = (cp ? `<b>${h(L(cp.name, cp.nameTh || cp.name))}</b><br>
   <span class="muted">${L('General enquiries and website admin', 'ติดต่อทั่วไปและผู้ดูแลเว็บไซต์')}</span><br>
   ${L('Email', 'อีเมล')}: <a href="mailto:${h(cp.email)}">${h(cp.email)}</a><br>` +

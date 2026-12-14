@@ -1,5 +1,5 @@
 /* ==========================================================
-   SLRI BIS — site content
+   SLRI BDG (Beamline Development Group) — site content
    ----------------------------------------------------------
    Edit THIS file to update the team, projects, techniques,
    labs, gallery and knowledge base. Pages render from it,
@@ -9,39 +9,17 @@
    ========================================================== */
 
 window.BIS = {
-  section: {
-    name: 'Beamline Instrumentation Section',
-    short: 'BIS',
+  group: {   // the site is a research group led by a principal investigator (PI), not an organisational unit
+    name: 'Beamline Development Group', nameTh: 'กลุ่มวิจัยพัฒนาระบบลำเลียงแสง',
+    short: 'BDG',   // the site URL stays /bis/ for now
     tagline: 'We design, build and maintain the instruments that turn synchrotron light into measurements.',
     contact: 'pornthep',   // team member (email prefix) shown as the general contact and website admin
     phone: '+66 44 217 040',   // SLRI switchboard (from slri.or.th)
   },
 
-  /* ---------- organisation (About page) ----------
-     The Beamline Division branch of the SLRI organization chart. Each section has an id; the one whose id
-     matches section.short (lower-case) is this website's own section and is highlighted.
-     url: link to that section's website. Leave '' until the section has one; then the name becomes a link.
-     A sister site can copy this block as it is and only change section.short.                       */
-  division: {
-    deputy: { name: 'Deputy Director for Operation and Beamline Utilization', nameTh: 'รองผู้อำนวยการปฏิบัติการและใช้ประโยชน์ระบบลำเลียงแสง' },
-    name: 'Beamline Division', nameTh: 'ฝ่ายระบบลำเลียงแสง',
-    sections: [
-      { id: 'bos', name: 'Beamline Operation Section', nameTh: 'ส่วนปฏิบัติการระบบลำเลียงแสง', url: '' },
-      { id: 'bis', name: 'Beamline Instrumentation Section', nameTh: 'ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง', url: '' },
-      { id: 'bmd', name: 'Beamline Measurement and Data Management Section', nameTh: 'ส่วนระบบวัดและจัดการข้อมูล', url: '' },
-      { id: 'bss', name: 'Beamline Support Section', nameTh: 'ส่วนสนับสนุนระบบลำเลียงแสง', url: '' },
-      { id: 'bio', name: 'Bioimaging and Spectroscopy Section', nameTh: 'ส่วนสเปกโตรสโกปีและเทคนิคภาพทางชีวภาพ', url: '' },
-      { id: 'crystal', name: 'Crystal Structures Section', nameTh: 'ส่วนศึกษาโครงสร้างผลึก', url: '' },
-      { id: 'nano', name: 'Nano Structures Section', nameTh: 'ส่วนศึกษาโครงสร้างนาโน', url: '' },
-      { id: 'xas', name: 'X-ray Spectroscopy Section', nameTh: 'ส่วนสเปกโตรสโกปีรังสีเอกซ์', url: '' },
-      { id: 'tomo', name: 'Tomography and Imaging Section', nameTh: 'ส่วนเทคนิคภาพโทโมกราฟี', url: '' },
-      { id: 'surface', name: 'Surface Sciences Section', nameTh: 'ส่วนศึกษาโครงสร้างพื้นผิว', url: '' },
-    ],
-  },
-
   /* ---------- team ----------
      title: kept for reference, not shown      roles: list, the first is the main one
-     group: 'staff' | 'research' (Research Assistants, research project staff) | 'student'
+     group: 'lead' (principal investigator) | 'staff' (scientists) | 'research' (Research Assistants, research project staff) | 'student'
      placeholder: true marks an empty slot; it is shown greyed out. Delete the flag when filled.
      photo: 'assets/img/team/<firstname>.jpg' (lower-case first name, e.g. chatree.jpg). If the file is
             not there yet the card shows initials, so the path can be set before the photo arrives.
@@ -51,8 +29,8 @@ window.BIS = {
      optional: nameTh (Thai name), education ('PhD in Physics, University, year'),
                bio (1–2 sentences), links { orcid, scholar, researchgate, linkedin }                 */
   team: [
-    { title: 'Dr.', name: 'Chatree Saiyasombat', nameTh: 'ชาตรี ไสยสมบัติ', group: 'staff', photo: 'assets/img/team/chatree.jpg',
-      roles: ['Acting Chief, Beamline Division', 'Head, Beamline Instrumentation Section', 'Beamline Scientist'],   // highest position first
+    { title: 'Dr.', name: 'Chatree Saiyasombat', nameTh: 'ชาตรี ไสยสมบัติ', group: 'lead', photo: 'assets/img/team/chatree.jpg',
+      roles: ['Principal Investigator (PI)', 'Acting Chief, Beamline Division', 'Beamline Scientist'],   // group role first, then SLRI positions
       focus: ['BL1.1W', 'BL7.2W', 'Beamline instrumentation', 'In-situ measurement', 'XAS', 'XRD', 'GIXRD', 'XRF', 'TXRF', 'XRR', 'Residual stress'], email: 'chatree@slri.or.th', ext: '1493',
       education: 'PhD in Materials Science and Engineering, Lehigh University, USA',
       bio: 'Leads beamline operations and instrumentation development at SLRI, including beamline design for the 3.0 GeV SPS-II project. Works on in-situ measurement systems and synchrotron X-ray characterization (XAS, XRD, GIXRD, XRF, TXRF, XRR, residual stress).',
@@ -148,7 +126,7 @@ window.BIS = {
   /* ---------- projects ----------
      lab: id from `labs` below.  sim: optional link to a related simulation.
      image: optional photo path.  Summaries are generic descriptions of
-     each system; replace them with the section's own text.               */
+     each system; replace them with the group's own text.               */
   projects: [
     { id: 'multilayer', title: 'Multilayer deposition system', lab: 'thinfilm', tags: ['Thin films', 'X-ray optics'],
       summary: 'A deposition system for multilayer coatings: stacks of alternating thin layers whose period sets which X-ray wavelength they reflect. Used to make reflective coatings for X-ray optics.' },
@@ -168,7 +146,7 @@ window.BIS = {
       summary: 'Measuring the shape, slope error and roughness of X-ray mirrors and optical surfaces, so optics can be accepted, corrected and aligned.' },
   ],
 
-  /* ---------- in-house techniques (shown on the Labs page as capabilities; the section does not take user requests) ---------- */
+  /* ---------- in-house techniques (shown on the Labs page as capabilities; the group does not take user requests) ---------- */
   capabilities: [
     { id: 'xrr', name: 'X-ray reflectivity (XRR)', icon: 'xrr', lab: 'thinfilm',
       measures: ['Layer thickness', 'Density', 'Surface and interface roughness'],

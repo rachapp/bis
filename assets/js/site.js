@@ -1,5 +1,5 @@
 /* ==========================================================
-   SLRI BIS — shared layout (header, footer, theme, icons)
+   SLRI BDG (Beamline Development Group) — shared layout (header, footer, theme, icons)
    Every page sets <body data-page="..." data-root="./ or ../">
    so links work whether the site lives at / or /bis/.
    All links are relative: never start a link with "/".
@@ -63,7 +63,7 @@
   const MENU = [
     { id: 'home', en: 'Home', th: 'หน้าแรก', href: 'index.html' },
     { en: 'About', th: 'เกี่ยวกับเรา', items: [
-      ['about', 'About us', 'เกี่ยวกับส่วนงาน', 'about.html'],
+      ['about', 'About us', 'เกี่ยวกับเรา', 'about.html'],
       ['team', 'Team', 'บุคลากร', 'team.html'],
       ['labs', 'Labs', 'ห้องปฏิบัติการ', 'labs.html'],
       ['join', 'Join us', 'ร่วมงานกับเรา', 'join.html'],
@@ -86,7 +86,7 @@
     </div>`;
   }).join('');
 
-  // BIS mark: a beam stepping through a double-crystal monochromator (fixed exit)
+  // site mark: a beam stepping through a double-crystal monochromator (fixed exit)
   const mark = `<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
       <defs><linearGradient id="bisLogoGrad" gradientUnits="userSpaceOnUse" x1="5" y1="0" x2="27" y2="0"><stop offset="0" stop-color="#afd136"/><stop offset="1" stop-color="#47a2da"/></linearGradient></defs>
       <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#0f2340"/>
@@ -100,7 +100,7 @@
   header.innerHTML = `
     <div class="container">
       <a class="brand" href="${ROOT}index.html">${mark}
-        <span class="brand-text"><b>SLRI · BIS</b><span>${L('Beamline Instrumentation Section', 'ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง')}</span></span>
+        <span class="brand-text"><b>SLRI · BDG</b><span>${L('Beamline Development Group', 'กลุ่มวิจัยพัฒนาระบบลำเลียงแสง')}</span></span>
       </a>
       <nav class="nav" aria-label="Main">
         ${navHTML}
@@ -160,15 +160,15 @@
     <div class="container">
       <div class="cols">
         <div>
-          <h4>${L('Beamline Instrumentation Section', 'ส่วนพัฒนาอุปกรณ์ระบบลำเลียงแสง')}</h4>
+          <h4>${L('Beamline Development Group', 'กลุ่มวิจัยพัฒนาระบบลำเลียงแสง')}</h4>
           <p style="margin:0">${L('Beamline Division · Synchrotron Light Research Institute (Public Organization)', 'ฝ่ายระบบลำเลียงแสง · สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)')}<br>
           ${L('111 University Avenue, Muang District,<br>Nakhon Ratchasima 30000, Thailand', '111 ถนนมหาวิทยาลัย ตำบลสุรนารี อำเภอเมือง<br>จังหวัดนครราชสีมา 30000')}</p>
           <p style="margin:10px 0 0"><a href="${ROOT}about.html#contact">${L('Contact us →', 'ติดต่อเรา →')}</a></p>
         </div>
         <div>
-          <h4>${L('Section', 'ส่วนงาน')}</h4>
+          <h4>${L('Group', 'กลุ่มวิจัย')}</h4>
           <ul>
-            <li><a href="${ROOT}about.html">${L('About us', 'เกี่ยวกับส่วนงาน')}</a></li>
+            <li><a href="${ROOT}about.html">${L('About us', 'เกี่ยวกับเรา')}</a></li>
             <li><a href="${ROOT}team.html">${L('Team', 'บุคลากร')}</a></li>
             <li><a href="${ROOT}projects.html">${L('Projects', 'โครงการ')}</a></li>
             <li><a href="${ROOT}publications.html">${L('Publications', 'ผลงานตีพิมพ์')}</a></li>
@@ -188,7 +188,7 @@
       </div>
       <div class="bottom">
         <span>© ${year} ${L('Synchrotron Light Research Institute (Public Organization)', 'สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)')}</span>
-        <span>${(() => { const B = window.BIS, c = B && B.section && B.team.find((p) => p.email && p.email.split('@')[0] === B.section.contact);
+        <span>${(() => { const B = window.BIS, c = B && B.group && B.team.find((p) => p.email && p.email.split('@')[0] === B.group.contact);
           return c ? `${L('Website admin', 'ผู้ดูแลเว็บไซต์')}: <a href="mailto:${c.email}">${c.email}</a> · ` : ''; })()}<span class="mono">v0.2</span></span>
       </div>
     </div>`;

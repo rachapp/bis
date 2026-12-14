@@ -1,8 +1,10 @@
-# SLRI BIS website (draft v0.1)
+# SLRI Beamline Development Group (BDG) website
 
-Website for the **Beamline Instrumentation Section (BIS)**, to be published at
+Website for the **Beamline Development Group (BDG)**, a research group in the Beamline Division of SLRI led by a principal investigator (PI). It is a group website, not the website of an organisational unit. It is to be published at
 
 **https://www.slri.or.th/bis/**
+
+(The URL keeps `/bis/` for now, from the site's earlier name; the group may move it later.)
 
 The site is fully static (HTML, CSS and JavaScript). It needs no database, no server-side language and no build step.
 
@@ -36,7 +38,7 @@ Apache: place the folder at `DocumentRoot/bis/`. No extra configuration is neede
 
 ### Option B: reverse proxy to a separate machine or container
 
-If the section later hosts its own server (for live dashboard APIs, for example):
+If the group later hosts its own server (for live dashboard APIs, for example):
 
 ```nginx
 location /bis/ {
@@ -61,11 +63,11 @@ If the site must work without internet access, or a Content-Security-Policy bloc
 
 ### Section access for updates
 
-After the first upload, the section would like to update the folder itself, through SFTP or a git pull, for example. Please let us know which method suits IT.
+After the first upload, the group would like to update the folder itself, through SFTP or a git pull, for example. Please let us know which method suits IT.
 
 ---
 
-## For the section: editing content
+## For the group: editing content
 
 | What | Where |
 |---|---|
@@ -80,7 +82,7 @@ Team names, gallery photos and some knowledge-base entries in `data.js` are **pl
 
 ### After each update
 
-Pages load `style.css`, `site.js` and `data.js` with a version tag (`?v=20261202`). When you change those files, bump the number in every page so browsers fetch the new copy instead of a cached one:
+Pages load `style.css`, `site.js` and `data.js` with a version tag (`?v=…`). When you change those files, bump the number in every page so browsers fetch the new copy instead of a cached one:
 
 ```bash
 cd bis && sed -i '' 's/?v=[0-9]*"/?v=NEWDATE"/g' *.html sims/*.html

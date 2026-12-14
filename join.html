@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Join us · BIS · SLRI</title>
-  <meta name="description" content="Work with the Beamline Instrumentation Section at SLRI: build the instruments that bring synchrotron light to science. Staff positions, research assistants, internships and student projects.">
+  <title>Join us · BDG · SLRI</title>
+  <meta name="description" content="Work with the Beamline Development Group at SLRI: build the instruments that bring synchrotron light to science. Staff positions, research assistants, internships and student projects.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261272">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261273">
   <style>
     .join-block + .join-block { margin-top: 48px; }
     .why { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; }
@@ -50,7 +50,7 @@
 
       <div class="join-block">
         <h2 class="title-bar" data-th="งานที่คุณอาจได้ร่วมทำ">What you could work on</h2>
-        <p class="muted" style="margin:0 0 14px" data-th="ตัวอย่างโครงการของส่วนงาน กดเพื่อดูรายละเอียด">A few of the section's projects. Click one to read more.</p>
+        <p class="muted" style="margin:0 0 14px" data-th="ตัวอย่างโครงการของกลุ่มวิจัย กดเพื่อดูรายละเอียด">A few of the group's projects. Click one to read more.</p>
         <div class="work" id="work"></div>
       </div>
 
@@ -72,7 +72,7 @@
           </div>
           <div class="card">
             <h3 data-th="อยากรู้เกี่ยวกับงานก่อนสมัคร">Questions about the work?</h3>
-            <p data-th="ถามเรื่องลักษณะงาน หัวข้อฝึกงาน หรือโครงงานนักศึกษา ได้ที่ผู้ติดต่อของส่วนงาน การสมัครอย่างเป็นทางการทำผ่านสถาบัน">Ask our contact person about the work, internship topics or student projects. Formal applications go through SLRI.</p>
+            <p data-th="ถามเรื่องลักษณะงาน หัวข้อฝึกงาน หรือโครงงานนักศึกษา ได้ที่ผู้ติดต่อของกลุ่มวิจัย การสมัครอย่างเป็นทางการทำผ่านสถาบัน">Ask our contact person about the work, internship topics or student projects. Formal applications go through SLRI.</p>
             <p style="margin:10px 0 0" id="askContact"></p>
           </div>
         </div>
@@ -95,8 +95,8 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=20261287"></script>
-<script src="assets/js/site.js?v=20261261"></script>
+<script src="assets/js/data.js?v=20261288"></script>
+<script src="assets/js/site.js?v=20261262"></script>
 <script>
 const I = BIS_ICONS;
 
@@ -146,8 +146,8 @@ const steps = L(
   ['ติดตามประกาศรับสมัครงานหรือฝึกงานที่เว็บไซต์ของ สซ.', 'สมัครผ่านสถาบันตามขั้นตอนในประกาศ', 'สำหรับการฝึกงาน โดยทั่วไปมหาวิทยาลัยจะออกหนังสือขอส่งตัวนักศึกษาถึงสถาบัน']);
 document.getElementById('steps').innerHTML = steps.map((s) => `<li>${h(s)}</li>`).join('') +
   `<li style="list-style:none;margin-left:-20px;margin-top:12px"><a class="btn sm" href="https://www.slri.or.th" target="_blank" rel="noopener">${L('SLRI website ↗', 'เว็บไซต์ สซ. ↗')}</a></li>`;
-// same person as the general contact (BIS.section.contact in data.js), falling back to the section head
-const cp = BIS.team.find((p) => p.email && p.email.split('@')[0] === BIS.section.contact) || BIS.team.find((p) => (p.roles || []).some((r) => r.startsWith('Head')));
+// same person as the general contact (BIS.group.contact in data.js), falling back to the PI
+const cp = BIS.team.find((p) => p.email && p.email.split('@')[0] === BIS.group.contact) || BIS.team.find((p) => (p.roles || []).some((r) => r.startsWith('Principal Investigator')));
 document.getElementById('askContact').innerHTML = cp?.email ? `${h(L(cp.name, cp.nameTh || cp.name))}<br><a href="mailto:${h(cp.email)}">${h(cp.email)}</a>` : '';
 </script>
 </body>
