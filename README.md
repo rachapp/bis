@@ -1,6 +1,6 @@
-# SLRI Beamline Development Group (BDG) website
+# SLRI Beamline Development at SPS (SPS-BD) website
 
-Website for the **Beamline Development Group (BDG)**, a research group in the Beamline Division of SLRI led by a principal investigator (PI). It is a group website, not the website of an organisational unit. It is to be published at
+Website for **Beamline Development at SPS (SPS-BD)**, กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม, a research group in the Beamline Division of SLRI led by a principal investigator (PI). It is a group website, not the website of an organisational unit. It is to be published at
 
 **https://www.slri.or.th/bis/**
 

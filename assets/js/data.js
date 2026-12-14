@@ -1,5 +1,5 @@
 /* ==========================================================
-   SLRI BDG (Beamline Development Group) — site content
+   SLRI SPS-BD (Beamline Development at SPS) — site content
    ----------------------------------------------------------
    Edit THIS file to update the team, projects, techniques,
    labs, gallery and knowledge base. Pages render from it,
@@ -10,8 +10,8 @@
 
 window.BIS = {
   group: {   // the site is a research group led by a principal investigator (PI), not an organisational unit
-    name: 'Beamline Development Group', nameTh: 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง',
-    short: 'BDG',   // the site URL stays /bis/ for now
+    name: 'Beamline Development at SPS', nameTh: 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม',
+    short: 'SPS-BD',   // the site URL stays /bis/ for now
     tagline: 'We design, build and maintain the instruments that turn synchrotron light into measurements.',
     contact: 'pornthep',   // team member (email prefix) shown as the general contact and website admin
     phone: '+66 44 217 040',   // SLRI switchboard (from slri.or.th)

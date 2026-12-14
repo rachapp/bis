@@ -1,5 +1,5 @@
 /* ==========================================================
-   SLRI BDG (Beamline Development Group) — shared layout (header, footer, theme, icons)
+   SLRI SPS-BD (Beamline Development at SPS) — shared layout (header, footer, theme, icons)
    Every page sets <body data-page="..." data-root="./ or ../">
    so links work whether the site lives at / or /bis/.
    All links are relative: never start a link with "/".
@@ -100,7 +100,7 @@
   header.innerHTML = `
     <div class="container">
       <a class="brand" href="${ROOT}index.html">${mark}
-        <span class="brand-text"><b>SLRI · BDG</b><span>${L('Beamline Development Group', 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง')}</span></span>
+        <span class="brand-text"><b>SLRI · SPS-BD</b><span>${L('Beamline Development at SPS', 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม')}</span></span>
       </a>
       <nav class="nav" aria-label="Main">
         ${navHTML}
@@ -160,7 +160,7 @@
     <div class="container">
       <div class="cols">
         <div>
-          <h4>${L('Beamline Development Group', 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง')}</h4>
+          <h4>${L('Beamline Development at SPS', 'กลุ่มวิจัยและพัฒนาระบบลำเลียงแสง เครื่องกำเนิดแสงสยาม')}</h4>
           <p style="margin:0">${L('Beamline Division · Synchrotron Light Research Institute (Public Organization)', 'ฝ่ายระบบลำเลียงแสง · สถาบันวิจัยแสงซินโครตรอน (องค์การมหาชน)')}<br>
           ${L('111 University Avenue, Muang District,<br>Nakhon Ratchasima 30000, Thailand', '111 ถนนมหาวิทยาลัย ตำบลสุรนารี อำเภอเมือง<br>จังหวัดนครราชสีมา 30000')}</p>
           <p style="margin:10px 0 0"><a href="${ROOT}about.html#contact">${L('Contact us →', 'ติดต่อเรา →')}</a></p>
