@@ -43,6 +43,8 @@
     .bl-info { min-height: 88px; }
     .bl-info h4 { margin: 0 0 4px; color: var(--accent); }
     .bl-info p { margin: 0; font-size: 14px; color: var(--muted); }
+    .id-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .bl-info p.id-count { margin-top: 8px; font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
   </style>
   <style>
     html.embed, html.embed body { background: transparent !important; overflow: hidden; }
@@ -73,7 +75,7 @@
               <button class="btn sm" id="resetView" hidden>Reset view</button>
             </div>
           </div>
-          <div class="ring-stage" id="stage"><canvas id="ring"></canvas><span class="stage-hint" id="hint3d" hidden>Drag to rotate (stops the spin) · scroll to zoom · right-drag to pan · click a beamline to zoom to it</span></div>
+          <div class="ring-stage" id="stage"><canvas id="ring"></canvas><span class="stage-hint" id="hint3d" hidden>Drag to rotate (stops the spin) · scroll to zoom · right-drag to pan · click a beamline or an insertion device to zoom to it</span></div>
         </div>
         <aside class="sim-panel">
           <div class="bl-info" id="info"><h4>Pick a beamline</h4><p>Select one from the list or click it in the drawing.</p></div>
@@ -87,7 +89,7 @@
       </div>
       <div class="card" style="margin-top:16px">
         <h3>What is modelled</h3>
-        <p>The SPS storage ring follows its published lattice: circumference 81.3 m, four double-bend achromat (DBA) cells, eight 45° dipoles with bending radius ρ = 2.78 m, and four 7 m long straight sections. For clarity the MPW straight and the one opposite it are drawn 3 m longer than built, so the drawn lap is 87.3 m. Each dipole field is B = Bρ/ρ at 1.2 GeV. One lap is integrated with the Module 1 Boris pusher, and the closure error is shown in the panel. Quadrupoles and sextupoles (red and yellow) are drawn but have no field on the design orbit, so they do not change it. Light is emitted along the orbit tangent: from the dipoles every 3° of bend (light that misses a beamline port stops at a chamber absorber), and from the insertion devices along the straight axis. Beamline directions and lengths are traced from the SLRI beamline map. The fan of the MPW beamlines (±2°) and the 3.2U branch angle are drawn wider than in reality so they can be told apart, BL3.2U and BL7.2W are drawn shorter than their real length. Electron bunches and light pulses are drawn with a Gaussian intensity profile (shown out to ±3σ) using the measured bunch length σz ≈ 49.5 mm (≈ 165 ps), magnified 5× to about 1 m so they show at ring scale; each light pulse is as long as the bunch that emitted it. In the ring view the MPW and U60 are drawn at least 3.2 m long with schematic stripes so their red/blue poles are visible (true lengths 1.21 m and 2.52 m). The MPW and U60 fields are included in the ring integration; their wiggle (0.67 mm and 12.6 µm, matching Kλu/(2πγ)) is far smaller than a pixel here. The simple ½-strength MPW end poles leave its wiggle centred about 1 mm off axis inside the device; the real end-pole design differs.</p>
+        <p>The SPS storage ring follows its published lattice: circumference 81.3 m, four double-bend achromat (DBA) cells, eight 45° dipoles with bending radius ρ = 2.78 m, and four 7 m long straight sections. For clarity the MPW straight and the one opposite it are drawn 3 m longer than built, so the drawn lap is 87.3 m. Each dipole field is B = Bρ/ρ at 1.2 GeV. One lap is integrated with the Module 1 Boris pusher, and the closure error is shown in the panel. Quadrupoles and sextupoles (red and yellow) are drawn but have no field on the design orbit, so they do not change it. Light is emitted along the orbit tangent: from the dipoles every 3° of bend (light that misses a beamline port stops at a chamber absorber), and from the insertion devices along the straight axis. Beamline directions and lengths are traced from the SLRI beamline map. The fan of the MPW beamlines (±2°) and the 3.2U branch angle are drawn wider than in reality so they can be told apart, BL3.2U and BL7.2W are drawn shorter than their real length. Electron bunches and light pulses are drawn with a Gaussian intensity profile (shown out to ±3σ) using the measured bunch length σz ≈ 49.5 mm (≈ 165 ps), magnified 5× to about 1 m so they show at ring scale; each light pulse is as long as the bunch that emitted it. In the ring view the MPW and U60 are drawn at least 3.2 m long with schematic stripes so their red/blue poles are visible (true lengths 1.21 m and 2.52 m). The MPW and U60 fields are included in the ring integration; their wiggle (0.67 mm and 12.6 µm, matching Kλu/(2πγ)) is far smaller than a pixel here. The simple ½-strength MPW end poles leave its wiggle centred about 1 mm off axis inside the device; the real end-pole design differs. The SMPW and SWLS are drawn as pole arrays with a schematic period and pole count, and are not in the ring integration. Clicking an insertion device opens a slow-motion close-up: the sideways wiggle is magnified (standard ¼, ¾ end poles there, so it is centred on the axis), and light is given off all along the path, along the electron's direction of motion at a rate proportional to B², so it spreads into a horizontal fan as wide as the swing.</p>
       </div>
     </div>
   </section>
@@ -234,6 +236,19 @@ const IDS = {
   SMPW: { name: 'SMPW', full: 'Superconducting multipole wiggler', at: mid(botS), len: px(40), color: '#f39a2b', h: 180 },
   SWLS: { name: 'SWLS', full: 'Superconducting wavelength shifter', at: mid(leftS), len: px(18), color: '#f39a2b', h: 90 },
 };
+// heading of each device's straight (Module 1 convention), used to lay out its poles
+IDS.MPW.axis = 0; IDS.U60.axis = deg(-90); IDS.SMPW.axis = botS.h; IDS.SWLS.axis = leftS.h;
+// deflection parameter K = 0.934·B0[T]·λu[cm] (published MPW and U60 values)
+ID_SPEC.MPW.K = 0.934 * 2.2 * 22; ID_SPEC.U60.K = 0.934 * 0.55 * 6;
+/* SMPW and SWLS: drawn as pole arrays like the MPW and U60. Their period, pole count and K are
+   schematic (not published values) and they are left out of the ring integration.
+   SMPW: many poles with ½ end poles.  SWLS: one strong centre pole between two half poles. */
+{
+  const lam = 0.20, nFull = 5;                      // a few periods only: 5 full poles + 2 end poles
+  ID_SPEC.SMPW = { lam, K: 30, schematic: true, pattern: [-0.5, ...Array.from({ length: nFull }, (_, i) => (i % 2 ? -1 : 1)), -0.5] };
+  ID_SPEC.SWLS = { lam: 2 * IDS.SWLS.len / 3, K: 40, schematic: true, pattern: [-0.5, 1, -0.5] };
+  for (const k of ['SMPW', 'SWLS']) { IDS[k].poles = idPoles(ID_SPEC[k], IDS[k].at, IDS[k].axis); IDS[k].len = IDS[k].poles.length * ID_SPEC[k].lam / 2; }
+}
 
 // bend angle (deg, cumulative from the start of the lap) of each bending-magnet source point
 const BL = [
@@ -451,16 +466,68 @@ let draw = function (dt) {
 /* ================= UI ================= */
 const info = document.getElementById('info'), list = document.getElementById('list');
 const groups = [['Insertion-device beamlines', BL.filter((b) => b.src !== 'BM')], ['Bending-magnet beamlines', BL.filter((b) => b.src === 'BM')]];
-list.innerHTML = groups.map(([g, items]) => `<div class="bl-group">${g}</div>` + items.map((b) => `<button class="bl-item${b.inactive ? ' off' : ''}" data-id="${b.id}"><b>BL${b.id}</b><span>${b.tech}</span></button>`).join('')).join('');
+list.innerHTML = `<div class="bl-group">Insertion devices</div>` + Object.keys(IDS).map((k) => `<button class="bl-item" data-idk="${k}"><b>${k}</b><span>${IDS[k].full}</span></button>`).join('') + groups.map(([g, items]) => `<div class="bl-group">${g}</div>` + items.map((b) => `<button class="bl-item${b.inactive ? ' off' : ''}" data-id="${b.id}"><b>BL${b.id}</b><span>${b.tech}</span></button>`).join('')).join('');
+let idSel = null;                                  // insertion device shown in close-up
+const markList = () => list.querySelectorAll('.bl-item').forEach((el) => el.classList.toggle('on', !!((selected && el.dataset.id === selected.id) || (idSel && el.dataset.idk === idSel))));
 function select(b) {
+  if (idSel) closeID(false);
   selected = selected === b ? null : b;
   if (T && view === '3d') { if (selected) T.fitBeamline(selected); else T.resetView(); }
-  list.querySelectorAll('.bl-item').forEach((el) => el.classList.toggle('on', selected && el.dataset.id === selected.id));
+  markList();
   info.innerHTML = selected
     ? `<h4>BL${selected.id}: ${selected.tech}</h4><p>${selected.inactive ? 'Not in operation: ' : ''}${selected.note ? selected.note + ' ' : ''}Source: ${selected.srcName}.${selected.branch ? ' Shares the U60 light with BL3.2Ub through a branching mirror.' : ''}${selected.src === 'MPW' ? ' The three MPW beamlines share the wiggler’s horizontal fan.' : ''}</p>`
     : '<h4>Pick a beamline</h4><p>Select one from the list or click it in the drawing.</p>';
 }
-list.addEventListener('click', (e) => { const el = e.target.closest('[data-id]'); if (el) select(BL.find((b) => b.id === el.dataset.id)); });
+list.addEventListener('click', (e) => {
+  const d = e.target.closest('[data-idk]'); if (d) { openID(d.dataset.idk, 'device'); return; }
+  const el = e.target.closest('[data-id]'); if (el) select(BL.find((b) => b.id === el.dataset.id));
+});
+const ID_NOTES = {
+  MPW: (K, g) => `Multipole wiggler, K ≈ ${K.toFixed(0)}. The electron swings ±${(K / g * 1e3).toFixed(1)} mrad, about ${K.toFixed(0)}× wider than its own light cone (1/γ = ${(1e3 / g).toFixed(2)} mrad). So the light fans out as wide as the swing, and a point on the axis sees a short flash from each pole as the electron sweeps past pointing at it. The flashes add up, so the light is about N times that of one dipole bend (N poles).`,
+  U60: (K, g) => `Undulator, K ≈ ${K.toFixed(1)}. The swing (±${(K / g * 1e3).toFixed(1)} mrad) is only about ${K.toFixed(0)}× the light cone (1/γ = ${(1e3 / g).toFixed(2)} mrad), so the light from all the poles overlaps and interferes. At the resonant wavelengths it grows like N² rather than N, giving narrow, very bright lines.`,
+  SMPW: () => 'Superconducting multipole wiggler. Its high field gives a large swing (K ≫ 1), like the MPW but with harder X-rays: one flash per pole, adding up along the device. Poles and K are drawn schematically.',
+  SWLS: () => 'Superconducting wavelength shifter: three poles. The strong centre pole bends the electron sharply, which shifts the light to higher photon energies (shorter wavelengths). Most of the light comes from the strong centre pole. Drawn schematically.',
+};
+async function openID(key, level) {
+  if (view !== '3d' || !T) await setView('3d');
+  if (!T) return;
+  selected = null; idSel = key; markList();
+  const r = T.focusID(key, level), sp = ID_SPEC[key], g = bm.gamma;
+  const realAmp = sp.schematic ? null : sp.K * sp.lam / (2 * Math.PI * g);
+  const mag = realAmp ? `the sideways wiggle magnified ${Math.round(r.amax / realAmp).toLocaleString()}× (true amplitude ${realAmp >= 1e-4 ? (realAmp * 1e3).toFixed(2) + ' mm' : (realAmp * 1e6).toFixed(1) + ' µm'})` : 'the sideways wiggle magnified';
+  const btn = (act, txt) => `<button class="btn sm${level === act ? ' primary' : ''}" data-act="${act}">${txt}</button>`;
+  info.innerHTML = `<h4>${key}: ${IDS[key].full}</h4><p>${ID_NOTES[key](sp.K, g)}</p>
+    <p style="margin-top:6px">Slow motion, ${mag}. The electron gives off light all along its path, in the direction it is moving at that moment, most strongly under each pole where the field is highest (power ∝ B²). The light therefore spreads into a flat horizontal fan as wide as the swing (drawn narrower here). The beamline aperture takes the middle of the fan, which carries on down the beamline; the rest stops on absorbers just downstream. (The light is drawn moving faster than the electron so it can be seen leaving; in reality both move at almost the speed of light.)</p>
+    <div class="id-acts">${btn('device', 'Whole device')}${btn('turn', 'Zoom to one turn')}<button class="btn sm" data-act="close">Back to ring</button></div>
+`;
+}
+function closeID(reset = true) {
+  if (!idSel) return;
+  idSel = null; markList();
+  if (T) T.endFocus(reset);
+  info.innerHTML = '<h4>Pick a beamline</h4><p>Select one from the list or click it in the drawing.</p>';
+}
+info.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-act]'); if (!a || !idSel) return;
+  if (a.dataset.act === 'close') closeID(); else openID(idSel, a.dataset.act);
+});
+// insertion devices are only a few pixels wide at ring scale, so they are picked by screen
+// distance to the device (with a margin), ahead of the beamlines that start at their centre
+function segDist(mx, my, ax, ay, bx, by) {
+  const l2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((mx - ax) * (bx - ax) + (my - ay) * (by - ay)) / l2));
+  return Math.hypot(mx - ax - t * (bx - ax), my - ay - t * (by - ay));
+}
+function pickID(mx, my, toScreen, tol) {
+  let best = null, bd = tol;
+  for (const [k, id] of Object.entries(IDS)) {
+    const d = dirOf(id.axis), h = Math.max(id.len, 3.2) / 2 + 0.3;
+    const [ax, ay] = toScreen(id.at.x - d[0] * h, id.at.z - d[2] * h), [bx, by] = toScreen(id.at.x + d[0] * h, id.at.z + d[2] * h);
+    const dd = segDist(mx, my, ax, ay, bx, by);
+    if (dd < bd) { bd = dd; best = k; }
+  }
+  return best;
+}
+const pickID2 = (e) => { const r = canvas.getBoundingClientRect(); return pickID(e.clientX - r.left, e.clientY - r.top, (x, z) => [SX(x), SY(z)], 14); };
 function pick(e) {
   const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   let best = null, bd = 10;
@@ -476,9 +543,9 @@ function pick(e) {
   }
   return best;
 }
-canvas.addEventListener('pointermove', (e) => { hover = pick(e); canvas.style.cursor = hover ? 'pointer' : 'default'; });
+canvas.addEventListener('pointermove', (e) => { const k = pickID2(e); hover = k ? null : pick(e); canvas.style.cursor = k || hover ? 'pointer' : 'default'; });
 canvas.addEventListener('pointerleave', () => { hover = null; });
-canvas.addEventListener('click', (e) => { const b = pick(e); if (b) select(b); });
+canvas.addEventListener('click', (e) => { const k = pickID2(e); if (k) { openID(k, 'device'); return; } const b = pick(e); if (b) select(b); });
 document.getElementById('speed').addEventListener('input', (e) => { document.getElementById('speedOut').textContent = e.target.value + '×'; });
 document.getElementById('labels').addEventListener('change', size);
 
@@ -590,9 +657,11 @@ async function build3D() {
 
   // closed orbit (from the integrated lap) and vacuum chamber hint
   const orbitPts = path.filter((_, i) => i % 5 === 0).map((q) => new THREE.Vector3(q.x, BEAM_Y, q.z));
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(orbitPts, true), 600, 0.035, 6, true), new THREE.MeshBasicMaterial({ color: 0x47a2da })));
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(orbitPts, true), 600, 0.14, 12, true),
-    new THREE.MeshStandardMaterial({ color: 0xa9b4c4, metalness: 0.6, roughness: 0.35, transparent: true, opacity: 0.22, depthWrite: false })));
+  const orbitTube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(orbitPts, true), 600, 0.035, 6, true), new THREE.MeshBasicMaterial({ color: 0x47a2da }));
+  scene.add(orbitTube);
+  const chamber = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(orbitPts, true), 600, 0.14, 12, true),
+    new THREE.MeshStandardMaterial({ color: 0xa9b4c4, metalness: 0.6, roughness: 0.35, transparent: true, opacity: 0.22, depthWrite: false }));
+  scene.add(chamber);
 
   // dipoles (blue), quadrupoles (red), sextupoles (yellow)
   const dipMat = mat(0x2f6fd6, { metalness: 0.3 });
@@ -605,27 +674,23 @@ async function build3D() {
     for (const a of at) boxAt(s.x0 + tx * a, BEAM_Y, s.z0 + tz * a, 0.35, 0.55, 0.55, s.h, qMat);
     if (s.kind === 'cell') for (const f of [0.35, 0.65]) boxAt(s.x0 + tx * f * L, BEAM_Y, s.z0 + tz * f * L, 0.22, 0.45, 0.45, s.h, sMat);
   }
-  // insertion devices at true size: upper and lower pole arrays, opposite polarity across the gap
-  const red = mat(0xe0453a), blue = mat(0x3f7fe0), GAP = 0.06, PH = 0.22;
-  for (const key of ['MPW', 'U60']) {
+  // insertion devices: upper and lower pole arrays, opposite polarity across the gap.
+  // The upper array has its own materials so it can turn see-through in the close-up view.
+  const red = mat(0xe0453a), blue = mat(0x3f7fe0), girderMat = mat(0x8a97a8, { metalness: 0.6 }), GAP = 0.06, PH = 0.22;
+  const id3 = {};
+  for (const key of Object.keys(IDS)) {
+    const upR = mat(0xe0453a), upB = mat(0x3f7fe0), upG = mat(0x8a97a8, { metalness: 0.6 }), meshes = [];
     for (const pole of IDS[key].poles) {
       const up = pole.sign > 0, k = Math.abs(pole.f), hgt = PH * (0.5 + 0.5 * k);
-      boxAt(pole.x, BEAM_Y + GAP / 2 + hgt / 2, pole.z, pole.length * 0.9, hgt, 0.28, pole.angle, up ? red : blue);
-      boxAt(pole.x, BEAM_Y - GAP / 2 - hgt / 2, pole.z, pole.length * 0.9, hgt, 0.28, pole.angle, up ? blue : red);
+      meshes.push(boxAt(pole.x, BEAM_Y + GAP / 2 + hgt / 2, pole.z, pole.length * 0.9, hgt, 0.28, pole.angle, up ? upR : upB));
+      meshes.push(boxAt(pole.x, BEAM_Y - GAP / 2 - hgt / 2, pole.z, pole.length * 0.9, hgt, 0.28, pole.angle, up ? blue : red));
     }
-    const c = IDS[key].at, h = deg(IDS[key].h);
-    boxAt(c.x, BEAM_Y + GAP / 2 + PH + 0.08, c.z, IDS[key].len + 0.1, 0.12, 0.4, h, mat(0x8a97a8, { metalness: 0.6 }));   // girder
-    boxAt(c.x, BEAM_Y - GAP / 2 - PH - 0.08, c.z, IDS[key].len + 0.1, 0.12, 0.4, h, mat(0x8a97a8, { metalness: 0.6 }));
-    stand(c.x, c.z, 0.5, h);
-  }
-  { // SWLS: superconducting magnet in a cryostat
-    const c = IDS.SWLS.at, cry = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.0, 24), mat(0xf39a2b, { metalness: 0.5 }));
-    cry.rotation.x = Math.PI / 2; cry.position.set(c.x, BEAM_Y, c.z); scene.add(cry); stand(c.x, c.z, 0.5, 0);
-  }
-
-  { // SMPW: superconducting multipole wiggler, a longer cryostat than the SWLS
-    const c = IDS.SMPW.at, cry = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.2, 24), mat(0xf39a2b, { metalness: 0.5 }));
-    cry.rotation.z = Math.PI / 2; cry.position.set(c.x, BEAM_Y, c.z); scene.add(cry); stand(c.x, c.z, 0.5, deg(180));   // axis along x, the direction of the bottom straight
+    const c = IDS[key].at, h = IDS[key].axis;
+    meshes.push(boxAt(c.x, BEAM_Y + GAP / 2 + PH + 0.08, c.z, IDS[key].len + 0.1, 0.12, 0.4, h, upG));   // girders
+    meshes.push(boxAt(c.x, BEAM_Y - GAP / 2 - PH - 0.08, c.z, IDS[key].len + 0.1, 0.12, 0.4, h, girderMat));
+    meshes.push(stand(c.x, c.z, 0.5, h));
+    for (const m of meshes) m.userData.id = key;
+    id3[key] = { upper: [upR, upB, upG], meshes };
   }
 
   // beamlines: pipe from the source, front-end valve block, experimental hutch, label
@@ -679,21 +744,145 @@ async function build3D() {
   const TS = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Vd = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), S0 = new THREE.Vector3(0, 0, 0);
 
   // picking
-  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), pickables = blObjs.flatMap((o) => o.meshes);
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+  const pickables = [...blObjs.flatMap((o) => o.meshes), ...Object.values(id3).flatMap((o) => o.meshes)];
   const pick3 = (e) => {
     const r = renderer.domElement.getBoundingClientRect();
     mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(mouse, cam); const hit = ray.intersectObjects(pickables, false)[0];
-    return hit ? hit.object.userData.bl : null;
+    if (!foc) {                                         // in a close-up, clicks only steer the camera
+      const P3 = new THREE.Vector3();
+      const k = pickID(e.clientX - r.left, e.clientY - r.top, (x, z) => { P3.set(x, BEAM_Y, z).project(cam); return [(P3.x + 1) / 2 * r.width, (1 - P3.y) / 2 * r.height]; }, 22);
+      if (k) return { id: k };
+    }
+    ray.setFromCamera(mouse, cam); const hit = ray.intersectObjects(pickables, false)[0], u = hit ? hit.object.userData : null;
+    return foc && u?.id ? null : u;                     // { bl } or { id }
   };
   let down = null;
   renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
-  renderer.domElement.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const b = pick3(e); if (b) select(b); } });
-  renderer.domElement.addEventListener('pointermove', (e) => { hover = pick3(e); renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'; });
+  renderer.domElement.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const u = pick3(e); if (u?.bl) select(u.bl); else if (u?.id) openID(u.id, 'device'); } });
+  renderer.domElement.addEventListener('pointermove', (e) => { const u = pick3(e); hover = u?.bl || null; renderer.domElement.style.cursor = u ? 'pointer' : 'grab'; });
   renderer.domElement.addEventListener('pointerleave', () => { hover = null; });
 
+  /* ---------- insertion-device close-up ----------
+     Slow motion along one device, with the sideways wiggle magnified so it can be seen. The drawn
+     peak swing angle is the same for every device (TH_D), with the light fan magnified to match.
+     Light is given off along the direction of travel all along the path, at a rate ∝ B². */
+  const TH_D = 0.45, closeUps = {};
+  const FAN = 0.3;                // light directions drawn at 0.3× the swing angle, so the fan stays narrow on screen
+  const overlay = (m) => { m.depthTest = false; m.depthWrite = false; m.transparent = true; return m; };
+  function buildCloseUp(key) {
+    const id = IDS[key], spec = ID_SPEC[key], n = spec.pattern.length, pl = spec.lam / 2, half = n * pl / 2;
+    // field shape: the true 3-pole layout for the SWLS; standard ¼, ¾ end poles for the others,
+    // so the drawn wiggle is centred on the axis (the ring integration keeps its own ends)
+    const f = key === 'SWLS' ? spec.pattern
+      : spec.pattern.map((_, k) => (k % 2 ? -1 : 1) * (k === 0 || k === n - 1 ? 0.25 : k === 1 || k === n - 2 ? 0.75 : 1));
+    const ds = pl / 48, s0 = -half - pl, NS = Math.ceil((2 * half + 2 * pl) / ds) + 1;
+    const th = new Float64Array(NS), xs = new Float64Array(NS);           // slope and sideways offset
+    const Bat = (s) => { const u = (s + half) / pl, k = Math.floor(u); return k < 0 || k >= n ? 0 : f[k] * Math.sin(Math.PI * (u - k)); };
+    for (let i = 1; i < NS; i++) { th[i] = th[i - 1] + Bat(s0 + (i - 0.5) * ds) * ds; xs[i] = xs[i - 1] + (th[i - 1] + th[i]) / 2 * ds; }
+    let tmax = 0; for (let i = 0; i < NS; i++) tmax = Math.max(tmax, Math.abs(th[i]));
+    let amax = 0; for (let i = 0; i < NS; i++) { th[i] *= TH_D / tmax; xs[i] *= TH_D / tmax; amax = Math.max(amax, Math.abs(xs[i])); }
+    const at = (arr, s) => { const t = (s - s0) / ds; if (t <= 0) return arr[0]; if (t >= NS - 1) return arr[NS - 1]; const i = Math.floor(t); return arr[i] + (arr[i + 1] - arr[i]) * (t - i); };
+    const A = dirOf(id.axis), Nl = leftOf(id.axis), c = id.at;
+    const wx = (s, x) => c.x + A[0] * s + Nl[0] * x, wz = (s, x) => c.z + A[2] * s + Nl[2] * x;
+
+    const group = new THREE.Group(); group.visible = false; scene.add(group);
+    const ext = half + Math.max(1.5, 2 * half);
+    const pts = [new THREE.Vector3(wx(-ext, 0), BEAM_Y, wz(-ext, 0))];
+    for (let i = 0; i < NS; i += 2) { const s = s0 + i * ds; pts.push(new THREE.Vector3(wx(s, xs[i]), BEAM_Y, wz(s, xs[i]))); }
+    pts.push(new THREE.Vector3(wx(ext, 0), BEAM_Y, wz(ext, 0)));
+    const pathL = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), overlay(new THREE.LineBasicMaterial({ color: 0x7cc4f0, opacity: 0.85 })));
+    const axisL = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[0], pts[pts.length - 1]]), overlay(new THREE.LineDashedMaterial({ color: 0xffffff, opacity: 0.3, dashSize: pl / 3, gapSize: pl / 3 })));
+    axisL.computeLineDistances();
+    // the electrons: a small cloud of sharp dots spread along the path, not a glowing sprite
+    const ND = 24, dotOff = Array.from({ length: ND }, () => [(Math.random() + Math.random() + Math.random() - 1.5) * 9, (Math.random() - 0.5) * 3]);   // px: along, across
+    const dotGeo = new THREE.BufferGeometry(); dotGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ND * 3), 3));
+    const dots = new THREE.Points(dotGeo, overlay(new THREE.PointsMaterial({ color: 0xe6f4ff, size: 2.5, sizeAttenuation: false })));
+    const MAXL = 4000, fl = new THREE.InstancedMesh(quad, overlay(gMat(gaussCanvas(150, 235, 40), 0.3)), MAXL);   // softer each, so overlapping rays add up to a bright fan   // emitted light
+    for (const m of [pathL, axisL, dots, fl]) { m.renderOrder = 30; m.frustumCulled = false; group.add(m); }
+    fl.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+    const kc = key === 'SWLS' ? 1 : Math.floor(n / 2), sc = -half + (kc + 0.5) * pl;   // a full-strength pole near the middle
+    const st = { s: 0, r0: 0, r1: 0, end: 0, visW: 1, acc: 0, level: 'device', light: [], target: null };
+    function setLevel(level) {
+      st.level = level;
+      if (level === 'turn') {
+        st.visW = key === 'SWLS' ? 1.6 * pl : 3 * pl; st.r0 = sc - 0.8 * st.visW; st.r1 = sc + 0.8 * st.visW; st.end = st.r1 + 0.6 * st.visW;
+        st.target = new THREE.Vector3(wx(sc, at(xs, sc)), BEAM_Y, wz(sc, at(xs, sc)));
+      } else {
+        st.visW = 2 * half * 1.3 + 0.4; st.r0 = -half - 0.15 * st.visW; st.r1 = half + 0.1 * st.visW; st.end = half + 0.6 * st.visW;
+        st.target = new THREE.Vector3(c.x, BEAM_Y, c.z);
+      }
+      st.s = st.r0; st.acc = 0; st.light.length = 0;
+    }
+    function update(dt, visW, mPerPx) {
+      const v = visW / 1.5 * +document.getElementById('speed').value, vl = v * 1.6;   // the Animation speed slider scales this too             // slow motion; light drawn faster than the electron so it is seen leaving (both move at nearly c)
+      const sOld = st.s; st.s += v * dt;
+      if (st.s > st.r1) st.s = st.r0;
+      else {
+        /* Light is emitted all along the path, along the electron's direction of travel at that
+           point. The emitted power goes as B², so the rate follows B²: most light under each pole,
+           none between poles. Each light packet then flies straight on, so together they fill a
+           horizontal fan as wide as the swing; the beamline on the axis takes its middle. */
+        const h = 1.5 * mPerPx;                       // about one packet per 1.5 px of path at full field
+        for (let sx = sOld; sx < st.s; sx += h / 4) {
+          const B = Bat(sx); st.acc += B * B / 4;
+          if (st.acc < 1) continue;
+          st.acc -= 1;
+          const t = at(th, sx), x = at(xs, sx);
+          let dx = A[0] + Nl[0] * t * FAN, dz = A[2] + Nl[2] * t * FAN; const dl = Math.hypot(dx, dz); dx /= dl; dz /= dl;
+          // light inside the beamline aperture (the middle of the fan) goes on down the beamline;
+          // the rest of the fan stops on an absorber a short way downstream
+          const inAp = Math.abs(t) < 0.3 * TH_D, run = inAp ? st.end - sx : Math.min(st.end - sx, 0.12 * st.visW);
+          st.light.push({ x: wx(sx, x), z: wz(sx, x), dx, dz, d: (st.s - sx) * 1.6, dmax: run, fadeL: inAp ? 0.2 * st.visW : run });
+        }
+      }
+      const D = dotGeo.attributes.position.array;
+      for (let j = 0; j < ND; j++) {
+        const sj = st.s + dotOff[j][0] * mPerPx, xj = at(xs, sj) + dotOff[j][1] * mPerPx;
+        D[3 * j] = wx(sj, xj); D[3 * j + 1] = BEAM_Y; D[3 * j + 2] = wz(sj, xj);
+      }
+      dotGeo.attributes.position.needsUpdate = true;
+      for (let i = st.light.length - 1; i >= 0; i--) { const q = st.light[i]; q.d += vl * dt; if (q.d > q.dmax) { st.light[i] = st.light[st.light.length - 1]; st.light.pop(); } }
+      let nf = 0;
+      for (const q of st.light) {
+        if (nf >= MAXL) break;
+        const fade = Math.max(0, Math.min(1, (q.dmax - q.d) / q.fadeL));
+        const Lr = Math.min(q.d, 150 * mPerPx), dm = q.d - Lr / 2;          // a ray trailing back toward where it was emitted
+        faceQuad(fl, nf++, q.x + q.dx * dm, q.z + q.dz * dm, q.dx, q.dz, Lr * fade + 1e-6, 10 * mPerPx * (0.4 + 0.6 * fade));
+      }
+      fl.count = nf; fl.instanceMatrix.needsUpdate = true;
+    }
+    return { group, setLevel, update, st, amax };
+  }
+  const setUpper = (key, see) => { for (const m of id3[key].upper) { m.transparent = see; m.opacity = see ? 0.12 : 1; m.depthWrite = !see; m.needsUpdate = true; } };
+  const setPipes = (key, show) => { for (const o of blObjs) if (o.b.src === key) for (const m of o.meshes) m.visible = show; };
+  let foc = null, lastR = performance.now();
+  function focusID(key, level) {
+    if (foc && foc.key !== key) endFocus(false);
+    const cu = closeUps[key] || (closeUps[key] = buildCloseUp(key));
+    if (!foc) { setUpper(key, true); setPipes(key, false); cu.group.visible = true; }
+    foc = { key, cu }; cu.setLevel(level);
+    if (!EMBED) setSpin(false);
+    controls.maxZoom = 20000;
+    // look down at the device from one side, tilted so the electron runs left to right on screen
+    const a = dirOf(IDS[key].axis), nl = leftOf(IDS[key].axis), Yv = new THREE.Vector3(0, 1, 0);
+    const side = new THREE.Vector3(nl[0], 0, nl[2]);
+    let off = side.clone().multiplyScalar(0.35).add(Yv).normalize();
+    const right = new THREE.Vector3().crossVectors(off.clone().negate(), Yv);
+    if (right.x * a[0] + right.z * a[2] < 0) off = side.negate().multiplyScalar(0.35).add(Yv).normalize();
+    flyTo(cu.st.target, (cam.right - cam.left) / cu.st.visW, cu.st.target.clone().add(off.multiplyScalar(80)));
+    return { amax: cu.amax };
+  }
+  function endFocus(reset = true) {
+    if (!foc) return;
+    setUpper(foc.key, false); setPipes(foc.key, true); foc.cu.group.visible = false; foc = null;
+    controls.maxZoom = 60;
+    if (reset) resetView();
+  }
+
   function render() {
-    const focus = hover || selected, showLabels = labelsOn();
+    const focus = hover || selected, showLabels = labelsOn() && !foc;
     for (const o of blObjs) {
       const on = !focus || focus === o.b, sel = focus === o.b;
       o.pm.color.set(sel ? 0xafd136 : o.b.inactive ? 0x8d9aab : 0xdfe6ee); o.pm.opacity = o.b.inactive ? (sel ? 0.3 : 0.12) : sel ? 0.55 : on ? 0.35 : 0.12;
@@ -714,12 +903,16 @@ async function build3D() {
       faceQuad(phMesh, n3++, ph.x, ph.z, ph.tx, ph.tz, Lq * fade, Wl * fade);
     }
     phMesh.count = n3; phMesh.instanceMatrix.needsUpdate = true;
+    eMesh.visible = phMesh.visible = orbitTube.visible = chamber.visible = !foc;              // the close-up draws its own orbit, electron and light              // the close-up has its own electron and light
+    const now = performance.now(), rdt = Math.min(0.05, (now - lastR) / 1000); lastR = now;
+    if (foc) foc.cu.update(rdt, (cam.right - cam.left) / cam.zoom, mPerPx);
     stepFly(1 / 60);
     controls.update(); renderer.render(scene, cam);
   }
-  return { renderer, render, controls, resetView, fitBeamline, setSpin };
+  return { renderer, render, controls, resetView, fitBeamline, setSpin, focusID, endFocus };
 }
 async function setView(v) {
+  if (v === '2d' && idSel) closeID(false);
   view = v;
   document.querySelectorAll('.view-toggle button').forEach((b) => { const on = b.dataset.view === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   document.getElementById('ring').style.display = v === '2d' ? 'block' : 'none';
@@ -731,7 +924,7 @@ async function setView(v) {
   if (v === '3d' && T && selected && !T.fitted) { T.fitted = true; T.fitBeamline(selected); }   // opened as siam-photon.html#BL…
 }
 document.getElementById('rotateBtn').addEventListener('click', () => { if (T) T.setSpin(!T.controls.autoRotate); });
-document.getElementById('resetView').addEventListener('click', () => { if (T) T.resetView(); });
+document.getElementById('resetView').addEventListener('click', () => { if (idSel) closeID(); else if (T) T.resetView(); });
 document.querySelector('.view-toggle').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
 
 size();
