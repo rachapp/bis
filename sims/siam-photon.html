@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261274">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261275">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -46,6 +46,7 @@
   </style>
   <style>
     html.embed, html.embed body { background: transparent !important; overflow: hidden; }
+    html.embed { color-scheme: light !important; }   /* must match the hero iframe, or the browser paints an opaque backdrop in dark mode */
     .embed .util-bar, .embed .site-header, .embed .site-footer, .embed .breadcrumb, .embed main h1, .embed main .lead,
     .embed .sim-panel, .embed .view-toggle, .embed #resetView, .embed main .card, .embed .stage-hint { display: none !important; }
     .embed main .section { padding: 0 !important; background: transparent !important; }
@@ -624,7 +625,7 @@ async function build3D() {
 
   { // SMPW: superconducting multipole wiggler, a longer cryostat than the SWLS
     const c = IDS.SMPW.at, cry = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.2, 24), mat(0xf39a2b, { metalness: 0.5 }));
-    cry.rotation.x = Math.PI / 2; cry.position.set(c.x, BEAM_Y, c.z); scene.add(cry); stand(c.x, c.z, 0.5, deg(180));
+    cry.rotation.z = Math.PI / 2; cry.position.set(c.x, BEAM_Y, c.z); scene.add(cry); stand(c.x, c.z, 0.5, deg(180));   // axis along x, the direction of the bottom straight
   }
 
   // beamlines: pipe from the source, front-end valve block, experimental hutch, label
