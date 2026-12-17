@@ -72,7 +72,7 @@ After the first upload, the group would like to update the folder itself, throug
 | What | Where |
 |---|---|
 | Team, projects, techniques (capabilities), labs, news, gallery, openings, knowledge base, simulation list | `assets/js/data.js`: edit the arrays; pages render from them |
-| Team list in `team.html` (plain-HTML copy) | After changing the team in `data.js`, run `python3 tools/build-team-static.py` (macOS). It writes each person's name, position and email into `team.html` as plain HTML, so readers that do not run JavaScript (search engines, institutional-profile verifiers) see them. The page script replaces it with the interactive cards. |
+| Team list in `team.html` (plain-HTML copy) | After changing the team in `data.js`, run `python3 tools/build-team-static.py` (macOS). It writes each person's full profile (name, positions, institute, education, bio, research focus, email, links) into `team.html` as plain HTML, plus schema.org structured data (JSON-LD) in `<head>`, so readers that do not run JavaScript (search engines, institutional-profile verifiers) see them. The page script replaces it with the interactive cards. |
 | Team photos | Save as `assets/img/team/<firstname>.jpg` (lower-case first name, e.g. `chatree.jpg`, `kriangkrai.jpg`), square, about 400×400 px. Paths are already set in `data.js`; until a file exists the card shows initials. Originals are kept in `../photos-original/` (not deployed). |
 | Gallery photos | `assets/img/gallery/` (JPG, long side about 1600 px, under 400 KB), then add an entry to `gallery` in `data.js` |
 | Colours, fonts, layout | `assets/css/style.css` (colour tokens at the top) |
